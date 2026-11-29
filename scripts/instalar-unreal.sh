@@ -45,12 +45,13 @@ echo "== Ejecutando Setup.sh (descarga toolchain y SDKs) =="
 echo "== Generando archivos de proyecto =="
 ./GenerateProjectFiles.sh
 
-echo "== Compilando el editor de Unreal Engine con $Nproc núcleos (1-3 h) =="
-make -C Engine/Build/BatchFiles/Linux -j"$NPROC" UnrealEditor
+echo "== Compilando el editor de Unreal Engine con $NPROC núcleos (1-3 h) =="
+Engine/Build/BatchFiles/Linux/Build.sh UnrealEditor Linux Development -WaitMutex
 
 echo ""
 echo "=========================================================="
 echo "✅ Unreal Engine $RAMA compilado en: $DIR_UE"
 echo "   Editor: $DIR_UE/Engine/Binaries/Linux/UnrealEditor"
-echo "   Abre el proyecto: $DIR_UE/Engine/Binaries/Linux/UnrealEditor \\\n     /home/saulcr0co/Documents/Graficacion/ProyectoGraficacionUltimoParcial/LaboratorioOptica.uproject"
+echo "   Abre el proyecto con:"
+echo "     $DIR_UE/Engine/Binaries/Linux/UnrealEditor \\"
 echo "=========================================================="
