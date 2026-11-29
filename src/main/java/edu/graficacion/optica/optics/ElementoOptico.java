@@ -49,10 +49,15 @@ public class ElementoOptico {
 
     // ---------- Verificaciones geométricas (tema 3.11) ----------
 
-    /** Punto-en-círculo para diafragmas: ¿atraviesa el rayo el orificio? */
+    /**
+     * Punto-en-círculo para diafragmas: ¿atraviesa el rayo el orificio?
+     * El impacto debe estar a menos de {@code radioOrificio} del centro del diafragma.
+     */
     public boolean rayoAtraviesaOrificio(double[] puntoImpacto) {
-        // TODO(S2/T2.3)
-        throw new UnsupportedOperationException("TODO(S2/T2.3)");
+        double dx = puntoImpacto[0] - posicion[0];
+        double dy = puntoImpacto[1] - posicion[1];
+        double dz = puntoImpacto[2] - posicion[2];
+        return Math.sqrt(dx * dx + dy * dy + dz * dz) <= radioOrificio;
     }
 
     /** Clipping: ¿puede contribuir este rayo al sensor o al elemento? */

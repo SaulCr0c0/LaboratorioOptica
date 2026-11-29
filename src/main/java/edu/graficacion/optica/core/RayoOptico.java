@@ -2,14 +2,13 @@ package edu.graficacion.optica.core;
 
 /**
  * Rayo óptico: par (origen, dirección) con parámetros físicos del trazado.
- * La dirección se mantiene normalizada; el recorrido es P(t) = origen + t · dirección,
- * con t > 0 por delante del rayo.
+ * Recorrido paramétrico: P(t) = origen + t · dirección, con t > 0 por delante del rayo.
  *
  * <p>Temas: 3.3 (vectores) · HU-1 · Sprint 1 · Tarea T1.2</p>
  */
 public class RayoOptico {
 
-    /** Origen en coordenadas homogéneas (permite haces paralelos: w = 0). */
+    /** Origen en coordenadas homogéneas (w = 0 representa un haz paralelo; para trazar se requiere w ≠ 0). */
     public PuntoHomogeneo origen = new PuntoHomogeneo();
 
     /** Dirección unitaria del rayo (x, y, z). */
@@ -29,7 +28,23 @@ public class RayoOptico {
 
     /** Punto del rayo en el parámetro t: P(t) = origen + t · dirección. */
     public double[] puntoEn(double t) {
-        // TODO(S1/T1.2): origen.cartesiano + t * direccion
-        throw new UnsupportedOperationException("TODO(S1/T1.2)");
+        double[] o = origen.aCartesiano();
+        return new double[]{
+                o[0] + t * direccion[0],
+                o[1] + t * direccion[1],
+                o[2] + t * direccion[2]
+        };
+    }
+
+    /** Copia independiente del rayo (el trazado modifica la copia, no el original). */
+    public RayoOptico copia() {
+        RayoOptico r = new RayoOptico();
+        r.origen = new PuntoHomogeneo(origen.x, origen.y, origen.z, origen.w);
+        r.direccion = direccion.clone();
+        r.intensidad = intensidad;
+        r.longitudOndaNm = longitudOndaNm;
+        r.rebotes = rebotes;
+        r.vivo = vivo;
+        return r;
     }
 }

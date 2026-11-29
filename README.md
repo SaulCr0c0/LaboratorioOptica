@@ -13,7 +13,7 @@ El documento original del proyecto es [`propuesta5.html`](propuesta5.html).
 |---|---|
 | Definición de arquitectura y documentación | ✅ Completada |
 | Esqueleto Java + JavaFX (compila y pasa pruebas) | ✅ Completado |
-| Sprint 1 — Núcleo matemático y motor de trazado | ⏳ Pendiente |
+| Sprint 1 — Núcleo matemático y motor de trazado | ✅ **Completado** (41 pruebas JUnit) |
 | Sprint 2 — Banco óptico interactivo + diagrama 2D | ⏳ Pendiente |
 | Sprint 3 — Microscopio compuesto + mediciones + vista 3D | ⏳ Pendiente |
 | Sprint 4 — Sensor, aberraciones, exportación y pulido | ⏳ Pendiente |

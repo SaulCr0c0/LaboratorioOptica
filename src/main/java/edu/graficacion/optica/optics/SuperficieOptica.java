@@ -1,6 +1,7 @@
 package edu.graficacion.optica.optics;
 
 import edu.graficacion.optica.core.Cuadrica;
+import edu.graficacion.optica.core.OpticaMatematica;
 import edu.graficacion.optica.core.RayoOptico;
 
 /**
@@ -19,10 +20,13 @@ public class SuperficieOptica {
         CUADRICA  ///< Cuádrica general (asféricas, deformables, conos, cilindros)
     }
 
+    /** Umbral t mínimo para considerar válida una intersección (evita auto-impacto). */
+    public static final double EPSILON_T = 1.0e-9;
+
     public Tipo tipo = Tipo.ESFERA;
 
     /** Representación unificada como cuádrica en coordenadas homogéneas. */
-    public Cuadrica geometria = new Cuadrica();
+    public Cuadrica geometria = Cuadrica.esfera(0.0, 0.0, 0.0, 1.0);
 
     /** Índice de refracción del medio interior (n2 al refractar hacia dentro). */
     public double indiceInterno = 1.5;
@@ -33,26 +37,71 @@ public class SuperficieOptica {
     /** Radio de apertura útil de la superficie (para clipping). */
     public double radioApertura = 10.0;
 
+    /** Centro del círculo de apertura (punto-en-círculo, tema 3.11). */
+    public double[] centroApertura = {0.0, 0.0, 0.0};
+
     /**
-     * Intersección rayo-superficie: resuelve a·t² + b·t + c = 0 y devuelve
-     * la raíz positiva más pequeña (t > ε).
+     * Intersección rayo-superficie: resuelve a·t² + b·t + c = 0 (ecuación de
+     * 2.º grado) y devuelve la raíz positiva más pequeña (t &gt; ε). Se descartan
+     * las raíces negativas (impactos detrás del rayo).
      *
      * @return la distancia t del impacto, o {@code Double.NaN} si no hay impacto válido
      */
     public double intersectar(RayoOptico rayo) {
-        // TODO(S1/T1.3)
-        throw new UnsupportedOperationException("TODO(S1/T1.3)");
+        double[] o = rayo.origen.aCartesiano();
+        double[] d = rayo.direccion;
+        double[] abc = geometria.coeficientesInterseccion(o, d);
+        double a = abc[0];
+        double b = abc[1];
+        double c = abc[2];
+
+        if (Math.abs(a) < 1.0e-12) {
+            // Caso degenerado (p. ej. rayo paralelo a un plano): ecuación lineal b·t + c = 0
+            if (Math.abs(b) < 1.0e-12) {
+                return Double.NaN;
+            }
+            double t = -c / b;
+            return t > EPSILON_T ? t : Double.NaN;
+        }
+
+        double discriminante = b * b - 4.0 * a * c;
+        if (discriminante < 0.0) {
+            return Double.NaN; // 0 intersecciones
+        }
+        double raiz = Math.sqrt(discriminante);
+        double t1 = (-b - raiz) / (2.0 * a);
+        double t2 = (-b + raiz) / (2.0 * a);
+        if (t1 > t2) {
+            double tmp = t1;
+            t1 = t2;
+            t2 = tmp;
+        }
+        if (t1 > EPSILON_T) {
+            return t1; // 2 intersecciones: la más cercana por delante
+        }
+        if (t2 > EPSILON_T) {
+            return t2; // el origen está dentro de la superficie: sale por t2
+        }
+        return Double.NaN; // ambas raíces negativas o nulas
     }
 
-    /** Normal unitaria en un punto de impacto (orientada hacia el rayo incidente). */
+    /**
+     * Normal unitaria en un punto de impacto, orientada contra el rayo incidente
+     * (I·N ≤ 0), lista para aplicar reflexión y Snell vectorial.
+     */
     public double[] normalEn(double[] puntoImpacto, double[] direccionIncidente) {
-        // TODO(S1/T1.3)
-        throw new UnsupportedOperationException("TODO(S1/T1.3)");
+        double[] n = geometria.normalEn(puntoImpacto);
+        if (OpticaMatematica.punto(n, direccionIncidente) > 0.0) {
+            n = OpticaMatematica.escalar(n, -1.0);
+        }
+        return n;
     }
 
     /** Verificación punto-en-círculo: ¿pertenece el impacto a la apertura útil? */
     public boolean puntoEnApertura(double[] puntoImpacto) {
-        // TODO(S1/T1.3)
-        throw new UnsupportedOperationException("TODO(S1/T1.3)");
+        double dx = puntoImpacto[0] - centroApertura[0];
+        double dy = puntoImpacto[1] - centroApertura[1];
+        double dz = puntoImpacto[2] - centroApertura[2];
+        return Math.sqrt(dx * dx + dy * dy + dz * dz) <= radioApertura;
     }
 }

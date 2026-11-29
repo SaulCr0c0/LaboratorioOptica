@@ -250,6 +250,7 @@ Una tarjeta está **Hecha** cuando:
 | (Día 1) | — | Tablero Kanban creado en GitHub Projects: 17 etiquetas + 24 issues (T1.1–T4.6) con columnas Backlog · Por hacer · En curso · En prueba · Hecho |
 | (Día 1) | — | **Cambio de stack:** Unreal Engine → **Java + JavaFX** (el motor UE provocaba kernel panics y el docente pidió no repetir tecnologías: JS/React · Python/NumPy · C#/Unity · C++/OpenCV). HUs, tareas y sprints intactos; textos del tablero sincronizados |
 | (Día 1) | — | Esqueleto Java + JavaFX (Maven) creado y verificado: compila y pasa pruebas JUnit (`mvn test`) |
+| (Día 2) | S1 | **Sprint 1 completado (T1.2–T1.6):** núcleo matemático (`PuntoHomogeneo`, `RayoOptico`, `Cuadrica`, `OpticaMatematica`, `Cuaternio`, `Matriz4x4`), intersecciones exactas, motor de trazado con Snell/RIT y escena de prueba con visualización 2D y 3D. **41 pruebas JUnit ✅** (`mvn test` BUILD SUCCESS) |
 | | S1 | |
 | | S2 | |
 | | S3 | |
