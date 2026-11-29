@@ -356,7 +356,7 @@ def armar_tablero(issues):
 
     # Vincular el proyecto al repositorio
     repo_id = gh("api", f"repos/{REPO}", "--jq", ".node_id")
-    gql('mutation($p: ID!, $r: ID!) { linkProjectV2ToRepository(input: {projectId: $p, repositoryId: $r}) { projectV2 { id } } }',
+    gql('mutation($p: ID!, $r: ID!) { linkProjectV2ToRepository(input: {projectId: $p, repositoryId: $r}) { repository { id } } }',
         p=pid, r=repo_id)
     print("  ✓ Proyecto vinculado al repositorio")
 
@@ -372,18 +372,23 @@ def armar_tablero(issues):
         print("  ⚠ No se encontró el campo Estado; crea las columnas manualmente.", file=sys.stderr)
         return
 
-    opciones = [{"name": n, "color": c, "description": d} for n, c, d in COLUMNAS]
+    opciones = ", ".join(
+        '{name: "%s", color: %s, description: "%s"}' % (n, c, d)
+        for n, c, d in COLUMNAS)
     data = gql(
-        'mutation($p: ID!, $f: ID!, $o: [ProjectV2SingleSelectFieldOptionInput!]!) { '
-        'updateProjectV2Field(input: {projectId: $p, fieldId: $f, name: "Estado", singleSelectOptions: $o}) { '
-        'field { ... on ProjectV2SingleSelectField { options { id name } } } } }',
-        p=pid, f=campo["id"], o=opciones)
+        'mutation { updateProjectV2Field(input: {fieldId: "%s", name: "Estado", '
+        'singleSelectOptions: [%s]}) { '
+        'projectV2Field { ... on ProjectV2SingleSelectField { options { id name } } } } }'
+        % (campo["id"], opciones))
     opts = {o["name"]: o["id"]
-            for o in data["updateProjectV2Field"]["field"]["options"]}
+            for o in data.get("updateProjectV2Field", {}).get("projectV2Field", {}).get("options", [])}
+    if not opts:
+        print("  ⚠ No se pudieron configurar las columnas.", file=sys.stderr)
+        return
     print(f'  ✓ Columnas: {", ".join(opts)}')
 
     # Vista tipo tablero
-    gql('mutation($p: ID!) { createProjectV2View(input: {projectId: $p, name: "Tablero Kanban", layout: BOARD_LAYOUT}) { view { id } } }',
+    gql('mutation($p: ID!) { createProjectV2View(input: {projectId: $p, name: "Tablero Kanban", layout: BOARD_LAYOUT}) { projectV2View { id } } }',
         p=pid)
     print("  ✓ Vista «Tablero Kanban» (board) creada")
 
@@ -396,9 +401,9 @@ def armar_tablero(issues):
                    p=pid, c=issue_node)
         item = data["addProjectV2ItemById"]["item"]["id"]
         col = estado_inicial.get(t["tid"], "Por hacer" if t["sprint"] == "S1" else "Backlog")
-        gql('mutation($p: ID!, $i: ID!, $f: ID!, $v: ProjectV2FieldValue!) { '
-            'updateProjectV2ItemFieldValue(input: {projectId: $p, itemId: $i, fieldId: $f, value: $v}) { projectV2Item { id } } }',
-            p=pid, i=item, f=campo["id"], v={"singleSelectOptionId": opts[col]})
+        gql('mutation { updateProjectV2ItemFieldValue(input: {projectId: "%s", itemId: "%s", '
+            'fieldId: "%s", value: {singleSelectOptionId: "%s"}}) { projectV2Item { id } } }'
+            % (pid, item, campo["id"], opts[col]))
         print(f'  ✓ {t["tid"]} → {col}')
 
     print(f"\n✅ Tablero listo: https://github.com/users/{OWNER}/projects/{proyecto['number']}")
