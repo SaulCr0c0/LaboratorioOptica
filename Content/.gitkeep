@@ -1,0 +1,9 @@
+# Carpeta Content de Unreal Engine.
+# Aquí se guardan los assets creados en el editor:
+#   - Niveles        (banco óptico, escenas de prueba)   -> Sprint 2
+#   - Materiales     (visualización de rayos, falso color) -> Sprint 1/4
+#   - Blueprints     (interacción, GameMode, HUD)          -> Sprint 2
+#   - Widgets UMG    (WBP_MainLab, paneles en español)     -> Sprint 2
+#   - Render Targets (plano focal, sensor)                 -> Sprint 4
+#
+# Este archivo mantiene la carpeta versionada en Git mientras está vacía.

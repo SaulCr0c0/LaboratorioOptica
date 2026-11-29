@@ -1,0 +1,495 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+<!-- 2026-11-17 Tue 06:55 -->
+<meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PROPUESTA 5: LABORATORIO VIRTUAL DE ÓPTICA GEOMÉTRICA</title>
+<meta name="author" content="ING. ABRAHAM MAMANI VELIZ" />
+<meta name="generator" content="Org Mode" />
+<style type="text/css">
+  #content { max-width: 60em; margin: auto; }
+  .title  { text-align: center;
+             margin-bottom: .2em; }
+  .subtitle { text-align: center;
+              font-size: medium;
+              font-weight: bold;
+              margin-top:0; }
+  .todo   { font-family: monospace; color: red; }
+  .done   { font-family: monospace; color: green; }
+  .priority { font-family: monospace; color: orange; }
+  .tag    { background-color: #eee; font-family: monospace;
+            padding: 2px; font-size: 80%; font-weight: normal; }
+  .timestamp { color: #bebebe; }
+  .timestamp-kwd { color: #5f9ea0; }
+  .org-right  { margin-left: auto; margin-right: 0px;  text-align: right; }
+  .org-left   { margin-left: 0px;  margin-right: auto; text-align: left; }
+  .org-center { margin-left: auto; margin-right: auto; text-align: center; }
+  .underline { text-decoration: underline; }
+  #postamble p, #preamble p { font-size: 90%; margin: .2em; }
+  p.verse { margin-left: 3%; }
+  pre {
+    border: 1px solid #e6e6e6;
+    border-radius: 3px;
+    background-color: #f2f2f2;
+    padding: 8pt;
+    font-family: monospace;
+    overflow: auto;
+    margin: 1.2em;
+  }
+  pre.src {
+    position: relative;
+    overflow: auto;
+  }
+  pre.src:before {
+    display: none;
+    position: absolute;
+    top: -8px;
+    right: 12px;
+    padding: 3px;
+    color: #555;
+    background-color: #f2f2f299;
+  }
+  pre.src:hover:before { display: inline; margin-top: 14px;}
+  /* Languages per Org manual */
+  pre.src-asymptote:before { content: 'Asymptote'; }
+  pre.src-awk:before { content: 'Awk'; }
+  pre.src-authinfo::before { content: 'Authinfo'; }
+  pre.src-C:before { content: 'C'; }
+  /* pre.src-C++ doesn't work in CSS */
+  pre.src-clojure:before { content: 'Clojure'; }
+  pre.src-css:before { content: 'CSS'; }
+  pre.src-D:before { content: 'D'; }
+  pre.src-ditaa:before { content: 'ditaa'; }
+  pre.src-dot:before { content: 'Graphviz'; }
+  pre.src-calc:before { content: 'Emacs Calc'; }
+  pre.src-emacs-lisp:before { content: 'Emacs Lisp'; }
+  pre.src-fortran:before { content: 'Fortran'; }
+  pre.src-gnuplot:before { content: 'Gnuplot'; }
+  pre.src-haskell:before { content: 'Haskell'; }
+  pre.src-hledger:before { content: 'hledger'; }
+  pre.src-java:before { content: 'Java'; }
+  pre.src-js:before { content: 'Javascript'; }
+  pre.src-latex:before { content: 'LaTeX'; }
+  pre.src-ledger:before { content: 'Ledger'; }
+  pre.src-lisp:before { content: 'Lisp'; }
+  pre.src-lilypond:before { content: 'LilyPond'; }
+  pre.src-lua:before { content: 'Lua'; }
+  pre.src-matlab:before { content: 'MATLAB'; }
+  pre.src-mscgen:before { content: 'Mscgen'; }
+  pre.src-ocaml:before { content: 'Objective Caml'; }
+  pre.src-octave:before { content: 'Octave'; }
+  pre.src-org:before { content: 'Org mode'; }
+  pre.src-oz:before { content: 'OZ'; }
+  pre.src-plantuml:before { content: 'Plantuml'; }
+  pre.src-processing:before { content: 'Processing.js'; }
+  pre.src-python:before { content: 'Python'; }
+  pre.src-R:before { content: 'R'; }
+  pre.src-ruby:before { content: 'Ruby'; }
+  pre.src-sass:before { content: 'Sass'; }
+  pre.src-scheme:before { content: 'Scheme'; }
+  pre.src-screen:before { content: 'Gnu Screen'; }
+  pre.src-sed:before { content: 'sed'; }
+  pre.src-sh:before { content: 'shell'; }
+  pre.src-sql:before { content: 'SQL'; }
+  pre.src-sqlite:before { content: 'SQLite'; }
+  /* additional languages in org.el's org-babel-load-languages alist */
+  pre.src-forth:before { content: 'Forth'; }
+  pre.src-io:before { content: 'IO'; }
+  pre.src-J:before { content: 'J'; }
+  pre.src-makefile:before { content: 'Makefile'; }
+  pre.src-maxima:before { content: 'Maxima'; }
+  pre.src-perl:before { content: 'Perl'; }
+  pre.src-picolisp:before { content: 'Pico Lisp'; }
+  pre.src-scala:before { content: 'Scala'; }
+  pre.src-shell:before { content: 'Shell Script'; }
+  pre.src-ebnf2ps:before { content: 'ebfn2ps'; }
+  /* additional language identifiers per "defun org-babel-execute"
+       in ob-*.el */
+  pre.src-cpp:before  { content: 'C++'; }
+  pre.src-abc:before  { content: 'ABC'; }
+  pre.src-coq:before  { content: 'Coq'; }
+  pre.src-groovy:before { content: 'Groovy'; }
+  /* additional language identifiers from org-babel-shell-names in
+     ob-shell.el: ob-shell is the only babel language using a lambda to put
+     the execution function name together. */
+  pre.src-bash:before  { content: 'bash'; }
+  pre.src-csh:before  { content: 'csh'; }
+  pre.src-ash:before  { content: 'ash'; }
+  pre.src-dash:before  { content: 'dash'; }
+  pre.src-ksh:before  { content: 'ksh'; }
+  pre.src-mksh:before  { content: 'mksh'; }
+  pre.src-posh:before  { content: 'posh'; }
+  /* Additional Emacs modes also supported by the LaTeX listings package */
+  pre.src-ada:before { content: 'Ada'; }
+  pre.src-asm:before { content: 'Assembler'; }
+  pre.src-caml:before { content: 'Caml'; }
+  pre.src-delphi:before { content: 'Delphi'; }
+  pre.src-html:before { content: 'HTML'; }
+  pre.src-idl:before { content: 'IDL'; }
+  pre.src-mercury:before { content: 'Mercury'; }
+  pre.src-metapost:before { content: 'MetaPost'; }
+  pre.src-modula-2:before { content: 'Modula-2'; }
+  pre.src-pascal:before { content: 'Pascal'; }
+  pre.src-ps:before { content: 'PostScript'; }
+  pre.src-prolog:before { content: 'Prolog'; }
+  pre.src-simula:before { content: 'Simula'; }
+  pre.src-tcl:before { content: 'Tcl'; }
+  pre.src-tex:before { content: 'TeX'; }
+  pre.src-plain-tex:before { content: 'plain TeX'; }
+  pre.src-verilog:before { content: 'Verilog'; }
+  pre.src-vhdl:before { content: 'VHDL'; }
+  pre.src-xml:before { content: 'XML'; }
+  pre.src-nxml:before { content: 'XML'; }
+  /* add a generic configuration mode; LaTeX export needs an additional
+     (add-to-list 'org-latex-listings-langs '(conf " ")) in .emacs */
+  pre.src-conf:before { content: 'Configuration File'; }
+
+  table { border-collapse:collapse; }
+  caption.t-above { caption-side: top; }
+  caption.t-bottom { caption-side: bottom; }
+  td, th { vertical-align:top;  }
+  th.org-right  { text-align: center;  }
+  th.org-left   { text-align: center;   }
+  th.org-center { text-align: center; }
+  td.org-right  { text-align: right;  }
+  td.org-left   { text-align: left;   }
+  td.org-center { text-align: center; }
+  dt { font-weight: bold; }
+  .footpara { display: inline; }
+  .footdef  { margin-bottom: 1em; }
+  .figure { padding: 1em; }
+  .figure p { text-align: center; }
+  .equation-container {
+    display: table;
+    text-align: center;
+    width: 100%;
+  }
+  .equation {
+    vertical-align: middle;
+  }
+  .equation-label {
+    display: table-cell;
+    text-align: right;
+    vertical-align: middle;
+  }
+  .inlinetask {
+    padding: 10px;
+    border: 2px solid gray;
+    margin: 10px;
+    background: #ffffcc;
+  }
+  #org-div-home-and-up
+   { text-align: right; font-size: 70%; white-space: nowrap; }
+  textarea { overflow-x: auto; }
+  .linenr { font-size: smaller }
+  .code-highlighted { background-color: #ffff00; }
+  .org-info-js_info-navigation { border-style: none; }
+  #org-info-js_console-label
+    { font-size: 10px; font-weight: bold; white-space: nowrap; }
+  .org-info-js_search-highlight
+    { background-color: #ffff00; color: #000000; font-weight: bold; }
+  .org-svg { }
+</style>
+<script>
+  window.MathJax = {
+    tex: {
+      ams: {
+        multlineWidth: '85%'
+      },
+      tags: 'ams',
+      tagSide: 'right',
+      tagIndent: '.8em'
+    },
+    chtml: {
+      scale: 1.0,
+      displayAlign: 'center',
+      displayIndent: '0em'
+    },
+    svg: {
+      scale: 1.0,
+      displayAlign: 'center',
+      displayIndent: '0em'
+    },
+    output: {
+      font: 'mathjax-modern',
+      displayOverflow: 'overflow'
+    }
+  };
+</script>
+
+<script
+  id="MathJax-script"
+  async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+</script>
+</head>
+<body>
+<div id="content" class="content">
+<h1 class="title">PROPUESTA 5: "LABORATORIO VIRTUAL DE ÓPTICA GEOMÉTRICA (RAY TRACING EDUCATIVO)"</h1>
+<p>
+&#x2014;
+</p>
+<div id="outline-container-prop05" class="outline-2">
+<h2 id="prop05">PROPUESTA 5: "Laboratorio Virtual de Óptica Geométrica (Ray Tracing Educativo)"</h2>
+<div class="outline-text-2" id="text-prop05">
+</div>
+<div id="outline-container-prop05-desc" class="outline-3">
+<h3 id="prop05-desc">Descripción General</h3>
+<div class="outline-text-3" id="text-prop05-desc">
+<p>
+Plataforma web interactiva donde el usuario diseña sistemas ópticos (lentes, espejos, diafragmas y fuentes de luz) sobre un banco óptico virtual, y el sistema traza haces de rayos luminosos en tiempo real, formando la imagen resultante sobre un sensor virtual y explicando cada paso mediante su fundamento geométrico y matricial.
+</p>
+</div>
+</div>
+<div id="outline-container-prop05-prob" class="outline-3">
+<h3 id="prop05-prob">Problema que Resuelve</h3>
+<div class="outline-text-3" id="text-prop05-prob">
+<p>
+Los laboratorios de óptica requieren equipos costosos (bancos ópticos, lentes calibrados, fuentes láser) y no permiten experimentar libremente sin riesgo de dañar componentes. Además, los simuladores comerciales son "cajas negras" que muestran el resultado final pero no exponen la matemática subyacente (ley de Snell, trazado de rayos, proyecciones, coordenadas homogéneas), lo que impide al estudiante comprender por qué se forma una imagen real o virtual, con qué aumento y con qué aberraciones.
+</p>
+</div>
+</div>
+<div id="outline-container-prop05-sol" class="outline-3">
+<h3 id="prop05-sol">Solución Propuesta</h3>
+<div class="outline-text-3" id="text-prop05-sol">
+<p>
+Motor de trazado de rayos que modela cada elemento óptico como una superficie geométrica (esfera, plano, cuádrica) en coordenadas homogéneas: cada rayo se representa como vector paramétrico (origen + dirección), se calculan intersecciones rayo-superficie de forma exacta mediante ecuación cuadrática, se aplica reflexión especular y refracción vectorial (ley de Snell) en cada encuentro, se recortan los haces contra diafragmas (verificación punto-en-círculo), se detecta reflexión interna total al superar el ángulo crítico, y la imagen se acumula en un tensor (sensor H×W) mediante proyección perspectiva, todo visualizado con transformaciones window-viewport y orientación de cámara mediante cuaternios.
+</p>
+</div>
+</div>
+<div id="outline-container-prop05-alc" class="outline-3">
+<h3 id="prop05-alc">Alcance Técnico</h3>
+<div class="outline-text-3" id="text-prop05-alc">
+<table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
+
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-left" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Componente</th>
+<th scope="col" class="org-left">Tecnología</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left">Motor de trazado de rayos</td>
+<td class="org-left">JavaScript + WebGL/GLSL (modo GPU) y Python + NumPy (modo cálculo paso a paso)</td>
+</tr>
+
+<tr>
+<td class="org-left">Representación de elementos ópticos</td>
+<td class="org-left">Esferas, planos y cuádricas en coordenadas homogéneas</td>
+</tr>
+
+<tr>
+<td class="org-left">Intersecciones geométricas</td>
+<td class="org-left">Rayo-esfera, rayo-plano, rayo-cuádrica (ecuación de 2.º grado)</td>
+</tr>
+
+<tr>
+<td class="org-left">Reflexión y refracción</td>
+<td class="org-left">Ley de Snell vectorial, reflexión especular, ángulo crítico de reflexión interna total</td>
+</tr>
+
+<tr>
+<td class="org-left">Orientación 3D</td>
+<td class="org-left">Cuaternios para orientación de elementos ópticos y órbita de cámara (sin gimbal lock)</td>
+</tr>
+
+<tr>
+<td class="org-left">Visualización</td>
+<td class="org-left">Múltiples viewports con window-viewport: diagrama de rayos 2D, vista 3D del banco, plano focal</td>
+</tr>
+
+<tr>
+<td class="org-left">Verificación geométrica</td>
+<td class="org-left">Punto-en-círculo para diafragmas, clipping de rayos, culling de rayos no contribuyentes, intersección rayo-plano focal</td>
+</tr>
+
+<tr>
+<td class="org-left">Entregable</td>
+<td class="org-left">Diagrama de rayos interactivo + imagen formada con mapa de aberraciones y mediciones ópticas</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="outline-container-prop05-imp" class="outline-3">
+<h3 id="prop05-imp">Impacto Esperado</h3>
+<div class="outline-text-3" id="text-prop05-imp">
+<p>
+Acceso universal a experimentos de óptica sin equipo físico ni riesgo de daño; comprensión profunda de que cada fenómeno óptico (imagen real/virtual, aumento lateral, aberraciones) es consecuencia directa de operaciones vectoriales y matriciales; posibilidad de diseñar y verificar numéricamente sistemas ópticos reales como telescopios, microscopios, proyectores y cámaras fotográficas.
+</p>
+</div>
+</div>
+<div id="outline-container-prop05-ries" class="outline-3">
+<h3 id="prop05-ries">Riesgos y Mitigaciones</h3>
+<div class="outline-text-3" id="text-prop05-ries">
+<table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
+
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-left" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Riesgo</th>
+<th scope="col" class="org-left">Mitigación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left">Inestabilidad numérica en refracciones casi tangenciales (incidencia ~90°)</td>
+<td class="org-left">Umbral angular ε + fallback a reflexión interna total cuando se supera el ángulo crítico</td>
+</tr>
+
+<tr>
+<td class="org-left">Alto costo computacional con miles de rayos por frame</td>
+<td class="org-left">Trazado por lotes en GPU (fragment shader) + aceleración con estructura BVH y culling temprano</td>
+</tr>
+
+<tr>
+<td class="org-left">Diferencia entre el modelo ideal (paraxial) y la óptica real</td>
+<td class="org-left">Modos "paraxial ideal" vs. "real" con aberraciones esférica, cromática y coma cuantificadas</td>
+</tr>
+
+<tr>
+<td class="org-left">Pérdida de precisión por aritmética de punto flotante en distancias al eje óptico</td>
+<td class="org-left">Cálculo en doble precisión para distancias focales y coordenadas del plano focal</td>
+</tr>
+</tbody>
+</table>
+
+<p>
+&#x2014;
+</p>
+
+
+
+
+<table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
+
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-left" />
+
+<col  class="org-left" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Fase</th>
+<th scope="col" class="org-left">Subtema</th>
+<th scope="col" class="org-left">Aplicación en el proyecto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left"><b><b>3.1</b></b> Álgebra Lineal e Imágenes</td>
+<td class="org-left">Cada rayo trazado deposita intensidad en el sensor virtual, representado como tensor/matriz (H×W) de radiancia; la imagen final se forma por acumulación algebraica sobre el tensor</td>
+</tr>
+
+<tr>
+<td class="org-left"><b><b>3.2</b></b> Sistemas de Coordenadas</td>
+<td class="org-left">Cadena de sistemas: coordenadas del objeto → elemento óptico → banco óptico → cámara → píxeles del sensor</td>
+</tr>
+
+<tr>
+<td class="org-left"><b><b>3.3</b></b> Vectores</td>
+<td class="org-left">Rayo como par (origen, dirección); vectores normales a la superficie; reflexión y refracción calculadas con productos punto y cruz</td>
+</tr>
+
+<tr>
+<td class="org-left"><b><b>3.4</b></b> Transformaciones Lineales</td>
+<td class="org-left">Rotación y escalado de lentes y espejos para configurar sistemas deliberadamente desalineados y estudiar coma y astigmatismo</td>
+</tr>
+
+<tr>
+<td class="org-left"><b><b>3.5</b></b> Coordenadas Homogéneas</td>
+<td class="org-left">Representación de puntos en el infinito (haces de rayos paralelos), planos ópticos y transformaciones proyectivas del plano del sensor</td>
+</tr>
+
+<tr>
+<td class="org-left"><b><b>3.6</b></b> Transformaciones Afines</td>
+<td class="org-left">Composición de traslaciones y rotaciones para posicionar y desplazar elementos sobre el banco óptico virtual</td>
+</tr>
+
+<tr>
+<td class="org-left"><b><b>3.7</b></b> Proyecciones</td>
+<td class="org-left">Modelo de cámara estenopeica y ecuación de la lente delgada; proyección perspectiva de la escena 3D sobre el plano focal</td>
+</tr>
+
+<tr>
+<td class="org-left"><b><b>3.8</b></b> Orientación 3D</td>
+<td class="org-left">Cuaternios para orbitar la cámara alrededor del banco óptico sin gimbal lock e interpolar orientaciones de elementos ópticos</td>
+</tr>
+
+<tr>
+<td class="org-left"><b><b>3.9</b></b> Generalización</td>
+<td class="org-left">Superficies no rígidas y deformables (espejos deformables, lentes asféricas) modeladas con splines para estudiar aberraciones</td>
+</tr>
+
+<tr>
+<td class="org-left"><b><b>3.10</b></b> Window-Viewport</td>
+<td class="org-left">Escalado del banco óptico completo (centímetros) a la mancha focal (micras); múltiples ventanas de zoom sincronizadas</td>
+</tr>
+
+<tr>
+<td class="org-left"><b><b>3.11</b></b> Verificaciones Geométricas</td>
+<td class="org-left"><b><b>Validación final:</b></b> intersección rayo-esfera/plano/cuádrica; punto-en-círculo para diafragmas y aperturas; test de ángulo crítico para reflexión interna total; clipping de rayos fuera del frustum del sensor</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="outline-container-prop05-desafio" class="outline-3">
+<h3 id="prop05-desafio">Desafío técnico central</h3>
+<div class="outline-text-3" id="text-prop05-desafio">
+<p>
+Simular un microscopio compuesto de tres lentes:
+</p>
+<ol class="org-ol">
+<li><b><b>Representación (3.1, 3.5):</b></b> cada lente se modela como par de superficies esféricas en coordenadas homogéneas, y el objeto iluminado se representa como tensor de intensidad</li>
+<li><b><b>Trazado (3.3, 3.7):</b></b> para cada rayo emitido por el objeto, calcular la intersección exacta con la superficie y aplicar la ley de Snell vectorial en cada refracción</li>
+<li><b><b>Verificación (3.11):</b></b> los rayos que no atraviesan los diafragmas se recortan (punto-en-círculo); si superan el ángulo crítico sufren reflexión interna total; la imagen final se acumula en el tensor del sensor mediante proyección perspectiva</li>
+</ol>
+</div>
+</div>
+<div id="outline-container-prop05-entregable" class="outline-3">
+<h3 id="prop05-entregable">Producto entregable</h3>
+<div class="outline-text-3" id="text-prop05-entregable">
+<p>
+Laboratorio web donde el usuario coloca lentes, espejos y diafragmas sobre un banco óptico virtual y el sistema devuelve:
+</p>
+<ul class="org-ul">
+<li>Diagrama de rayos interactivo (rayos marginales y principales) en tiempo real</li>
+<li>Cálculo automático de imagen real/virtual, aumento lateral y distancia focal efectiva</li>
+<li>Mapa de aberraciones (esférica, cromática, coma) sobre el plano focal</li>
+<li>Visualización multi-viewport: diagrama 2D, vista 3D del banco óptico y sensor con la imagen formada</li>
+<li>Exportación del diagrama de rayos y de la imagen formada (PNG + JSON con mediciones ópticas)</li>
+</ul>
+
+<p>
+&#x2014;
+</p>
+</div>
+</div>
+</div>
+</div>
+<div id="postamble" class="status">
+<p class="author">Author: ING. ABRAHAM MAMANI VELIZ</p>
+<p class="date">Created: 2026-11-17 Tue 06:55</p>
+<p class="validation"><a href="https://validator.w3.org/check?uri=referer">Validate</a></p>
+</div>
+</body>
+</html>

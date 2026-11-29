@@ -1,0 +1,38 @@
+# ==========================================================
+# .gitignore — Laboratorio Virtual de Óptica Geométrica
+# Proyecto Unreal Engine 5 (Blueprints + C++)
+# ==========================================================
+
+# --- Artefactos de compilación de Unreal Engine ---
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+Build/
+
+# --- Archivos generados del IDE ---
+.vs/
+.vscode/
+.idea/
+*.sln
+*.xcworkspace
+*.xcodeproj
+*.VC.db
+*.opensdf
+*.opendb
+*.sdf
+*.suo
+*.target
+*.modules
+*.uprojectdirs
+
+# --- Sistema operativo ---
+.DS_Store
+Thumbs.db
+
+# --- IMPORTANTE: sí se versionan ---
+# propuesta5.html   (propuesta original del proyecto)
+# Docs/             (documentación)
+# Source/           (código C++)
+# Config/           (configuración del proyecto)
+# Content/          (assets .uasset del editor — se agregan con Git LFS si crecen)
