@@ -142,9 +142,10 @@ public class MedicionesOpticas {
         return m;
     }
 
-    // ---------- Internos ----------
+    // ---------- Internos (utilidades de sonda reutilizables) ----------
 
-    private static ElementoOptico fuenteDe(BancoOptico banco) {
+    /** Primera fuente del banco (el objeto), o {@code null} si no hay. */
+    public static ElementoOptico fuenteDe(BancoOptico banco) {
         for (ElementoOptico e : banco.elementos) {
             if (e.tipo == ElementoOptico.Tipo.FUENTE) {
                 return e;
@@ -153,7 +154,8 @@ public class MedicionesOpticas {
         return null;
     }
 
-    private static List<ElementoOptico> lentesDe(BancoOptico banco) {
+    /** Lentes del banco en orden de encuentro. */
+    public static List<ElementoOptico> lentesDe(BancoOptico banco) {
         List<ElementoOptico> lentes = new ArrayList<>();
         for (ElementoOptico e : banco.elementos) {
             if (e.tipo == ElementoOptico.Tipo.LENTE || e.tipo == ElementoOptico.Tipo.LENTE_DELGADA) {
@@ -165,8 +167,8 @@ public class MedicionesOpticas {
     }
 
     /** Traza un rayo sonda desde el objeto hasta una altura de puntería en el plano de la primera lente. */
-    private static SegmentoTrazado trazarSonda(BancoOptico banco, double xObjeto, double yObjeto,
-                                               double xPlano, double yPunteria) {
+    public static SegmentoTrazado trazarSonda(BancoOptico banco, double xObjeto, double yObjeto,
+                                              double xPlano, double yPunteria) {
         RayoOptico r = new RayoOptico();
         r.origen = PuntoHomogeneo.desdeCartesiano(xObjeto, yObjeto, 0.0);
         r.direccion = OpticaMatematica.normalizar(
@@ -183,7 +185,7 @@ public class MedicionesOpticas {
      *
      * @return punto de cruce (x, y) o {@code null} si los haces son paralelos
      */
-    private static double[] cruceDeRayos(SegmentoTrazado a, SegmentoTrazado b) {
+    public static double[] cruceDeRayos(SegmentoTrazado a, SegmentoTrazado b) {
         if (a == null || b == null) {
             return null;
         }

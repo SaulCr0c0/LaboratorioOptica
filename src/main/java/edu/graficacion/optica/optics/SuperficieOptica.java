@@ -40,6 +40,9 @@ public class SuperficieOptica {
     /** Centro del círculo de apertura (punto-en-círculo, tema 3.11). */
     public double[] centroApertura = {0.0, 0.0, 0.0};
 
+    /** Eje óptico del círculo de apertura; la distancia útil es radial a este eje. */
+    public double[] ejeApertura = {1.0, 0.0, 0.0};
+
     /**
      * Intersección rayo-superficie: resuelve a·t² + b·t + c = 0 (ecuación de
      * 2.º grado) y devuelve la raíz positiva más pequeña (t &gt; ε). Se descartan
@@ -106,11 +109,17 @@ public class SuperficieOptica {
         return n;
     }
 
-    /** Verificación punto-en-círculo: ¿pertenece el impacto a la apertura útil? */
+    /**
+     * Verificación punto-en-círculo: ¿pertenece el impacto a la apertura útil?
+     * La distancia es <b>radial al eje óptico</b> de la apertura (no la distancia
+     * 3D al centro): las superficies curvas se separan del plano medio por el
+     * sagital y esa componente axial no debe consumir la apertura.
+     */
     public boolean puntoEnApertura(double[] puntoImpacto) {
-        double dx = puntoImpacto[0] - centroApertura[0];
-        double dy = puntoImpacto[1] - centroApertura[1];
-        double dz = puntoImpacto[2] - centroApertura[2];
-        return Math.sqrt(dx * dx + dy * dy + dz * dz) <= radioApertura;
+        double[] v = OpticaMatematica.restar(puntoImpacto, centroApertura);
+        double[] eje = OpticaMatematica.normalizar(ejeApertura);
+        double axial = OpticaMatematica.punto(v, eje);
+        double radial2 = OpticaMatematica.punto(v, v) - axial * axial;
+        return Math.sqrt(Math.max(0.0, radial2)) <= radioApertura;
     }
 }

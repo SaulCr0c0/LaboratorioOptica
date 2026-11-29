@@ -55,6 +55,24 @@ public class BancoOptico {
         return salida;
     }
 
+    /**
+     * Ajusta la apertura del sistema (fuente y lentes) para observar la
+     * variación de las aberraciones con la abertura (T4.6): menos apertura
+     * ⇒ menos rayos marginales ⇒ mancha más pequeña.
+     */
+    public void ajustarApertura(double radioApertura) {
+        for (ElementoOptico e : elementos) {
+            if (e.tipo == ElementoOptico.Tipo.FUENTE
+                    || e.tipo == ElementoOptico.Tipo.LENTE
+                    || e.tipo == ElementoOptico.Tipo.LENTE_DELGADA) {
+                e.superficieDelantera.radioApertura = radioApertura;
+                if (e.superficieTrasera != null && e.superficieTrasera != e.superficieDelantera) {
+                    e.superficieTrasera.radioApertura = radioApertura;
+                }
+            }
+        }
+    }
+
     // ---------- Presets (T2.5) ----------
 
     /**

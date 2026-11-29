@@ -85,6 +85,18 @@ public class PanelControl extends VBox {
         modoTrazado.getChildren().add(modo);
         getChildren().add(modoTrazado);
 
+        // Apertura del sistema: observar la variación de aberraciones (T4.6)
+        GridPane apertura = new GridPane();
+        apertura.setHgap(6);
+        apertura.add(new Label("Apertura del sistema (mm)"), 0, 0);
+        Slider sAperturaSistema = slider(0.5, 6.0, 2.0);
+        sAperturaSistema.valueProperty().addListener((o, a, b) -> {
+            banco.ajustarApertura(b.doubleValue());
+            alCambiar.run();
+        });
+        apertura.add(sAperturaSistema, 1, 0);
+        getChildren().add(apertura);
+
         // Panel de propiedades del elemento seleccionado (T2.2)
         getChildren().add(tituloPropiedades);
         GridPane propiedades = new GridPane();
