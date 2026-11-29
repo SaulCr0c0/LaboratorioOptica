@@ -26,6 +26,15 @@ public class RayoOptico {
     /** false si el rayo fue recortado por un diafragma, culling o ángulo crítico. */
     public boolean vivo = true;
 
+    /** Clasificación del rayo dentro del haz (diagrama: marginales y principales). */
+    public enum Clase {
+        ORDINARIO, ///< rayo cualquiera del haz
+        MARGINAL,  ///< rayo que raspa el borde de la apertura (define el cono)
+        PRINCIPAL  ///< rayo que pasa por el centro de la apertura (define el aumento)
+    }
+
+    public Clase clase = Clase.ORDINARIO;
+
     /** Punto del rayo en el parámetro t: P(t) = origen + t · dirección. */
     public double[] puntoEn(double t) {
         double[] o = origen.aCartesiano();
@@ -45,6 +54,7 @@ public class RayoOptico {
         r.longitudOndaNm = longitudOndaNm;
         r.rebotes = rebotes;
         r.vivo = vivo;
+        r.clase = clase;
         return r;
     }
 }

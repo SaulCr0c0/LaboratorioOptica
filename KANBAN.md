@@ -251,6 +251,7 @@ Una tarjeta está **Hecha** cuando:
 | (Día 1) | — | **Cambio de stack:** Unreal Engine → **Java + JavaFX** (el motor UE provocaba kernel panics y el docente pidió no repetir tecnologías: JS/React · Python/NumPy · C#/Unity · C++/OpenCV). HUs, tareas y sprints intactos; textos del tablero sincronizados |
 | (Día 1) | — | Esqueleto Java + JavaFX (Maven) creado y verificado: compila y pasa pruebas JUnit (`mvn test`) |
 | (Día 2) | S1 | **Sprint 1 completado (T1.2–T1.6):** núcleo matemático (`PuntoHomogeneo`, `RayoOptico`, `Cuadrica`, `OpticaMatematica`, `Cuaternio`, `Matriz4x4`), intersecciones exactas, motor de trazado con Snell/RIT y escena de prueba con visualización 2D y 3D. **41 pruebas JUnit ✅** (`mvn test` BUILD SUCCESS) |
+| (Día 3) | S2 | **Sprint 2 completado (T2.1–T2.6):** banco óptico interactivo (`BancoOptico` + `PanelControl` con interfaz en español), gizmos de edición (clic/arrastre), 4 elementos con fábricas, recorte por diafragmas y culling/clipping del frustum del sensor, diagrama 2D con window-viewport y rayos marginales/principales, preset «lente delgada + objeto» verificado con 1/f = 1/s + 1/s' y zoom sincronizado 2D↔3D. **54 pruebas JUnit ✅** |
 | | S1 | |
 | | S2 | |
 | | S3 | |

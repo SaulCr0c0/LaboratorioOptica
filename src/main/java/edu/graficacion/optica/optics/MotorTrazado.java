@@ -4,6 +4,7 @@ import edu.graficacion.optica.core.Cuaternio;
 import edu.graficacion.optica.core.OpticaMatematica;
 import edu.graficacion.optica.core.PuntoHomogeneo;
 import edu.graficacion.optica.core.RayoOptico;
+import edu.graficacion.optica.core.SuperficieApoyo;
 import java.util.List;
 
 /**
@@ -11,13 +12,13 @@ import java.util.List;
  * Para cada rayo emitido por la fuente:
  * <ol>
  *   <li>Calcula la intersección exacta con cada superficie (ec. de 2.º grado)</li>
- *   <li>Aplica reflexión especular ó ley de Snell vectorial en el punto de impacto</li>
+ *   <li>Aplica reflexión especular, ley de Snell vectorial ó lente delgada ideal</li>
  *   <li>Detecta reflexión interna total al superar el ángulo crítico</li>
- *   <li>Recorta el rayo contra diafragmas (punto-en-círculo) y por culling</li>
+ *   <li>Recorta el rayo contra diafragmas (punto-en-círculo) y por culling del frustum</li>
  *   <li>Registra cada tramo clasificado (incidente/refractado/reflejado) para la visualización</li>
  * </ol>
  *
- * <p>Temas: 3.3, 3.7, 3.11 · HU-1 · Sprint 1 · Tareas T1.4, T1.5</p>
+ * <p>Temas: 3.3, 3.7, 3.11 · HU-1, HU-2 · Sprints 1-2 · Tareas T1.4, T1.5, T2.1, T2.3</p>
  */
 public class MotorTrazado {
 
@@ -35,6 +36,10 @@ public class MotorTrazado {
         public int maxRayosPorHaz = 256;
         /** Longitud (mm) del tramo final de un rayo que sale hacia el infinito. */
         public double distanciaMaxima = 10000.0;
+        /** Centro de la esfera que aproxima el frustum del sensor (clipping y culling). */
+        public double[] sensorPosicion = {200.0, 0.0, 0.0};
+        /** Radio del frustum del sensor (mm); 0 desactiva clipping/culling. */
+        public double sensorRadio = 0.0;
     }
 
     public ConfigTrazado config = new ConfigTrazado();
@@ -42,7 +47,9 @@ public class MotorTrazado {
     // ---------- Trazado ----------
 
     /**
-     * Traza un haz de rayos paralelos emitidos por una fuente contra el banco óptico.
+     * Traza el haz emitido por una fuente contra el banco óptico.
+     * Colas cada rayo como {@code MARGINAL} (borde de la apertura) o
+     * {@code PRINCIPAL} (centro de la apertura) según corresponda.
      *
      * @param salida tramos clasificados de todos los rayos, para visualización
      */
@@ -50,24 +57,42 @@ public class MotorTrazado {
         if (fuente.tipo != ElementoOptico.Tipo.FUENTE) {
             throw new IllegalArgumentException("El elemento emisor debe ser de tipo FUENTE");
         }
-        // Eje del haz: +X local de la fuente (orientado por su cuaternio, tema 3.8)
         Cuaternio q = fuente.orientacion.normalizado();
         double[] eje = q.rotar(new double[]{1.0, 0.0, 0.0});
         double[] perpendicular = q.rotar(new double[]{0.0, 1.0, 0.0});
         double[] base = fuente.posicion;
+        double apertura = fuente.superficieDelantera.radioApertura;
 
         int num = Math.min(fuente.numRayos, config.maxRayosPorHaz);
-        double apertura = fuente.superficieDelantera.radioApertura;
         for (int i = 0; i < num; i++) {
-            // Distribución simétrica de alturas sobre la apertura (marginales incluidas)
-            double h = (num == 1) ? 0.0
-                    : -apertura + 2.0 * apertura * i / (num - 1);
+            double h = (num == 1) ? 0.0 : -apertura + 2.0 * apertura * i / (num - 1);
+
             RayoOptico r = new RayoOptico();
-            r.origen = PuntoHomogeneo.desdeCartesiano(
-                    base[0] + h * perpendicular[0],
-                    base[1] + h * perpendicular[1],
-                    base[2] + h * perpendicular[2]);
-            r.direccion = OpticaMatematica.normalizar(eje);
+            if (fuente.colimada) {
+                // Haz paralelo: origen desplazado a la altura h, dirección = eje
+                r.origen = PuntoHomogeneo.desdeCartesiano(
+                        base[0] + h * perpendicular[0],
+                        base[1] + h * perpendicular[1],
+                        base[2] + h * perpendicular[2]);
+                r.direccion = OpticaMatematica.normalizar(eje);
+            } else {
+                // Fuente puntual: abanico desde la posición hacia alturas h
+                // a distancia {@code distanciaReferencia} (objeto de esa altura)
+                r.origen = PuntoHomogeneo.desdeCartesiano(base);
+                double[] destino = {
+                        base[0] + fuente.distanciaReferencia * eje[0] + h * perpendicular[0],
+                        base[1] + fuente.distanciaReferencia * eje[1] + h * perpendicular[1],
+                        base[2] + fuente.distanciaReferencia * eje[2] + h * perpendicular[2]
+                };
+                r.direccion = OpticaMatematica.normalizar(OpticaMatematica.restar(destino, base));
+            }
+
+            // Clasificación del haz (rayos marginales y principales, HU-3)
+            if (Math.abs(h) < 1.0e-12) {
+                r.clase = RayoOptico.Clase.PRINCIPAL;
+            } else if (i == 0 || i == num - 1) {
+                r.clase = RayoOptico.Clase.MARGINAL;
+            }
             trazarRayo(r, sistema, salida);
         }
     }
@@ -83,19 +108,27 @@ public class MotorTrazado {
         while (rayo.vivo) {
             Impacto impacto = encontrarImpacto(rayo, sistema);
             if (impacto == null) {
-                // Sale hacia el infinito: tramo final abierto
-                salida.add(new SegmentoTrazado(tipoTramo, rayo.copia(), config.distanciaMaxima));
+                // Sale del banco: tramo final abierto, recortado al frustum del sensor
+                double longitud = config.distanciaMaxima;
+                if (config.sensorRadio > 0.0) {
+                    double tSensor = SuperficieApoyo.interseccionEsfera(
+                            rayo, config.sensorPosicion, config.sensorRadio);
+                    if (Double.isNaN(tSensor)) {
+                        rayo.vivo = false; // culling: nunca contribuirá al sensor
+                        break;
+                    }
+                    longitud = tSensor; // clipping al frustum del sensor (tema 3.11)
+                }
+                salida.add(new SegmentoTrazado(tipoTramo, rayo.copia(), longitud));
                 rayo.vivo = false;
                 break;
             }
 
-            // Tramo desde el origen del rayo hasta el impacto
             salida.add(new SegmentoTrazado(tipoTramo, rayo.copia(), impacto.t));
             double[] punto = rayo.puntoEn(impacto.t);
 
             if (impacto.elemento.tipo == ElementoOptico.Tipo.DIAFRAGMA) {
                 if (impacto.elemento.rayoAtraviesaOrificio(punto)) {
-                    // El rayo atraviesa el orificio sin desviarse
                     rayo.origen = PuntoHomogeneo.desdeCartesiano(
                             punto[0] + rayo.direccion[0] * config.epsilonDistancia,
                             punto[1] + rayo.direccion[1] * config.epsilonDistancia,
@@ -106,25 +139,30 @@ public class MotorTrazado {
                 break;
             }
 
-            // Encuentro óptico sobre superficie refractante o reflectante
-            double[] n = impacto.superficie.normalEn(punto, rayo.direccion);
-            boolean entra = OpticaMatematica.punto(rayo.direccion,
-                    impacto.superficie.geometria.normalEn(punto)) < 0.0;
-            double n1 = entra ? impacto.superficie.indiceExterno : impacto.superficie.indiceInterno;
-            double n2 = entra ? impacto.superficie.indiceInterno : impacto.superficie.indiceExterno;
-
-            if (impacto.elemento.tipo == ElementoOptico.Tipo.ESPEJO) {
-                aplicarReflexion(rayo, n);
-                tipoTramo = SegmentoTrazado.Tipo.REFLEJADO;
+            if (impacto.elemento.tipo == ElementoOptico.Tipo.LENTE_DELGADA) {
+                // Lente ideal delgada (modo paraxial ideal): m' = m − y/f
+                aplicarLenteDelgada(rayo, impacto.elemento, punto);
+                tipoTramo = SegmentoTrazado.Tipo.REFRACTADO;
             } else {
-                double[] refractado = OpticaMatematica.refractar(rayo.direccion, n, n1, n2);
-                if (refractado == null) {
-                    // Reflexión interna total (supera el ángulo crítico) o incidencia tangencial
+                // Encuentro óptico sobre superficie refractante o reflectante
+                double[] n = impacto.superficie.normalEn(punto, rayo.direccion);
+                boolean entra = OpticaMatematica.punto(rayo.direccion,
+                        impacto.superficie.geometria.normalEn(punto)) < 0.0;
+                double n1 = entra ? impacto.superficie.indiceExterno : impacto.superficie.indiceInterno;
+                double n2 = entra ? impacto.superficie.indiceInterno : impacto.superficie.indiceExterno;
+
+                if (impacto.elemento.tipo == ElementoOptico.Tipo.ESPEJO) {
                     aplicarReflexion(rayo, n);
                     tipoTramo = SegmentoTrazado.Tipo.REFLEJADO;
                 } else {
-                    rayo.direccion = refractado;
-                    tipoTramo = SegmentoTrazado.Tipo.REFRACTADO;
+                    double[] refractado = OpticaMatematica.refractar(rayo.direccion, n, n1, n2);
+                    if (refractado == null) {
+                        aplicarReflexion(rayo, n); // reflexión interna total
+                        tipoTramo = SegmentoTrazado.Tipo.REFLEJADO;
+                    } else {
+                        rayo.direccion = refractado;
+                        tipoTramo = SegmentoTrazado.Tipo.REFRACTADO;
+                    }
                 }
             }
 
@@ -137,6 +175,23 @@ public class MotorTrazado {
                 rayo.vivo = false;
             }
         }
+    }
+
+    /**
+     * Lente delgada ideal (1/f = 1/s + 1/s'): mantiene dx y modifica las pendientes
+     * transversales: dy' = dx·(m − y/f), de modo que el rayo principal (y = 0)
+     * no se desvía y todos los rayos del objeto convergen en s'.
+     */
+    private void aplicarLenteDelgada(RayoOptico rayo, ElementoOptico lente, double[] punto) {
+        double f = lente.distanciaFocal;
+        double y = punto[1] - lente.posicion[1];
+        double z = punto[2] - lente.posicion[2];
+        double[] d = rayo.direccion;
+        rayo.direccion = OpticaMatematica.normalizar(new double[]{
+                d[0],
+                d[1] - d[0] * y / f,
+                d[2] - d[0] * z / f
+        });
     }
 
     /** Reflexión especular sobre un espejo (actualiza dirección; R = I − 2(I·N)N). */
@@ -178,15 +233,23 @@ public class MotorTrazado {
         }
     }
 
-    /** Culling temprano: descarta rayos que nunca contribuirán al sensor. */
+    /**
+     * Culling temprano: descarta rayos que nunca contribuirán al sensor
+     * (ninguna intersección de su semirrecta con el frustum del sensor).
+     */
     public boolean esContribuyente(RayoOptico rayo, List<ElementoOptico> sistema) {
-        // TODO(S2/T2.3): se refina con el frustum del sensor
-        return rayo.vivo;
+        if (!rayo.vivo) {
+            return false;
+        }
+        if (config.sensorRadio <= 0.0) {
+            return true; // sensor no configurado: todo rayo vivo es contribuyente
+        }
+        double t = SuperficieApoyo.interseccionEsfera(rayo, config.sensorPosicion, config.sensorRadio);
+        return !Double.isNaN(t);
     }
 
     // ---------- Búsqueda del impacto más cercano ----------
 
-    /** Impacto más cercano de un rayo sobre el banco óptico (o null si no hay). */
     private static class Impacto {
         ElementoOptico elemento;
         SuperficieOptica superficie;
@@ -201,6 +264,7 @@ public class MotorTrazado {
                     break;
                 case DIAFRAGMA:
                 case ESPEJO:
+                case LENTE_DELGADA:
                     mejor = evaluar(rayo, e, e.superficieDelantera, mejor);
                     break;
                 case LENTE:
