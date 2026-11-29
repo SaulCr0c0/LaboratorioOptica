@@ -1,0 +1,19 @@
+/* ==========================================================
+   Estilos del Laboratorio Virtual de Óptica Geométrica
+   (interfaz en español; se amplía en el Sprint 2)
+   ========================================================== */
+
+.root {
+    -fx-font-family: "Sans-serif";
+    -fx-font-size: 13px;
+}
+
+.label-titulo {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.panel-elementos {
+    -fx-background-color: #f4f6f8;
+    -fx-padding: 10px;
+}

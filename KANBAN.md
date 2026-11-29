@@ -2,7 +2,7 @@
 
 > **Proyecto:** Laboratorio Virtual de Óptica Geométrica (Propuesta 5 · Graficación)
 > **Metodología:** Kanban con cadencia de sprints (estilo Scrumban) · **Duración total: 5 días · 4 sprints**
-> **Equipo:** 2 integrantes — roles fijos **Motor (C++)** y **Visualización/UI**
+> **Equipo:** 2 integrantes — roles fijos **Motor (Java)** y **Visualización/UI**
 > **Tablero:** GitHub Projects → `git@github.com:SaulCr0c0/LaboratorioOptica.git`
 
 ---
@@ -56,7 +56,7 @@
 Una tarjeta está **Hecha** cuando:
 
 - [ ] Compila sin errores ni advertencias nuevas
-- [ ] Está probada en el editor de Unreal (caso de prueba descrito en la tarjeta)
+- [ ] Está probada en la aplicación (caso de prueba descrito en la tarjeta)
 - [ ] Tiene evidencia adjunta: captura de pantalla o video corto
 - [ ] El código está en la rama `main` (commit referenciado en la tarjeta)
 - [ ] La validación cruzada fue hecha por el otro integrante (columna "En prueba")
@@ -76,12 +76,12 @@ Una tarjeta está **Hecha** cuando:
 
 | ID | Tarea | Responsable | Horas | Prioridad |
 |---|---|---|---|---|
-| T1.1 | Repo Git + proyecto UE5 (C++) + tablero GitHub Projects | Ambos | 1h | Must |
-| T1.2 | Tipos base: `FRayOptico`, `FHomogPoint`, `FQuadrica` (matriz 4×4) | Motor | 2h | Must |
+| T1.1 | Repo Git + proyecto Java + JavaFX (Maven) + tablero GitHub Projects | Ambos | 1h | Must |
+| T1.2 | Tipos base: `RayoOptico`, `PuntoHomogeneo`, `Cuadrica` (matriz 4×4) | Motor | 2h | Must |
 | T1.3 | Intersecciones rayo-esfera / rayo-plano / rayo-cuádrica (ec. 2.º grado) + pruebas | Motor | 3h | Must |
 | T1.4 | Reflexión especular + ley de Snell vectorial + ángulo crítico/RIT + umbral ε | Motor | 3h | Must |
 | T1.5 | Visualización de haces en 3D con escena de prueba | UI | 2h | Must |
-| T1.6 | Orientación de superficies con cuaterniones (`FQuat4d`) | Motor | 1.5h | Should |
+| T1.6 | Orientación de superficies con cuaterniones (`Cuaternio`) | Motor | 1.5h | Should |
 
 ---
 
@@ -95,10 +95,10 @@ Una tarjeta está **Hecha** cuando:
 
 | ID | Tarea | Responsable | Horas | Prioridad |
 |---|---|---|---|---|
-| T2.1 | Actores C++: `ALensActor`, `AMirrorActor`, `AApertureActor`, `ALightSourceActor` con gizmos | Motor | 4h | Must |
-| T2.2 | UI UMG en español: selección, posición y edición de parámetros | UI | 4h | Must |
+| T2.1 | Clases Java: `ALensActor`, `AMirrorActor`, `AApertureActor`, `ALightSourceActor` con gizmos | Motor | 4h | Must |
+| T2.2 | UI JavaFX en español: selección, posición y edición de parámetros | UI | 4h | Must |
 | T2.3 | Recorte por diafragmas (punto-en-círculo) + clipping y culling de rayos | Motor | 2h | Must |
-| T2.4 | Widget C++ del diagrama 2D con window-viewport, rayos marginales y principales | UI | 5h | Must |
+| T2.4 | Componente JavaFX del diagrama 2D con window-viewport, rayos marginales y principales | UI | 5h | Must |
 | T2.5 | Preset "lente delgada + objeto" | UI | 2h | Must |
 | T2.6 | Zoom sincronizado entre viewports (tema 3.10) | UI | 1.5h | Could |
 
@@ -114,7 +114,7 @@ Una tarjeta está **Hecha** cuando:
 
 | ID | Tarea | Responsable | Horas | Prioridad |
 |---|---|---|---|---|
-| T2.4 | Widget C++ del diagrama 2D con window-viewport, rayos marginales y principales | UI | 5h | Must |
+| T2.4 | Componente JavaFX del diagrama 2D con window-viewport, rayos marginales y principales | UI | 5h | Must |
 | T2.5 | Preset «lente delgada + objeto» | UI | 2h | Must |
 | T2.6 | Zoom sincronizado entre viewports (tema 3.10) | UI | 1.5h | Could |
 
@@ -161,7 +161,7 @@ Una tarjeta está **Hecha** cuando:
 
 | ID | Tarea | Responsable | Horas | Prioridad |
 |---|---|---|---|---|
-| T4.1 | Sensor virtual H×W (tensor de radiancia) con proyección perspectiva → textura | Motor + UI | 4h | Must |
+| T4.1 | Sensor virtual H×W (tensor de radiancia) con proyección perspectiva → imagen (WritableImage) | Motor + UI | 4h | Must |
 | T4.2 | Mapa de aberraciones: esférica, cromática, coma — falso color | Motor | 4h | Must |
 | T4.6 | Slider de apertura para observar la variación de aberraciones | UI | 2h | Could |
 
@@ -248,6 +248,8 @@ Una tarjeta está **Hecha** cuando:
 |---|---|---|
 | (Día 1) | — | Arquitectura definida; documentación (README, KANBAN, ARQUITECTURA) y esqueleto del proyecto UE publicados en el repositorio |
 | (Día 1) | — | Tablero Kanban creado en GitHub Projects: 17 etiquetas + 24 issues (T1.1–T4.6) con columnas Backlog · Por hacer · En curso · En prueba · Hecho |
+| (Día 1) | — | **Cambio de stack:** Unreal Engine → **Java + JavaFX** (el motor UE provocaba kernel panics y el docente pidió no repetir tecnologías: JS/React · Python/NumPy · C#/Unity · C++/OpenCV). HUs, tareas y sprints intactos; textos del tablero sincronizados |
+| (Día 1) | — | Esqueleto Java + JavaFX (Maven) creado y verificado: compila y pasa pruebas JUnit (`mvn test`) |
 | | S1 | |
 | | S2 | |
 | | S3 | |
@@ -258,8 +260,8 @@ Una tarjeta está **Hecha** cuando:
 | Riesgo | Mitigación |
 |---|---|
 | Inestabilidad numérica en refracciones casi tangenciales (incidencia ~90°) | Umbral angular ε + fallback a reflexión interna total al superar el ángulo crítico |
-| Alto costo computacional con miles de rayos por frame | Trazado por lotes en C++ (nunca en Blueprints), límite de rayos por haz, culling temprano |
+| Alto costo computacional con miles de rayos por frame | Trazado por lotes en Java (nunca en la capa de UI), límite de rayos por haz, culling temprano |
 | Diferencia entre el modelo ideal (paraxial) y la óptica real | Modos conmutables "paraxial ideal" vs "real" con aberraciones cuantificadas |
-| Pérdida de precisión por punto flotante | Precisión doble (`double`, `FVector3d`, `FQuadrica`) en distancias focales y plano focal |
+| Pérdida de precisión por punto flotante | Precisión doble (`double`, `vectores double[]`, `Cuadrica`) en distancias focales y plano focal |
 | Alcance vs. tiempo (5 días, equipo de 2) | Prioridades MoSCoW; los *Could* se recortan primero; integración al cierre de cada sprint |
 | Desincronización entre integrantes | Roles fijos + revisión cruzada en "En prueba" + sync diaria de 10 min |

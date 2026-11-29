@@ -1,38 +1,31 @@
 # ==========================================================
 # .gitignore — Laboratorio Virtual de Óptica Geométrica
-# Proyecto Unreal Engine 5 (Blueprints + C++)
+# Proyecto Java + JavaFX (Maven)
 # ==========================================================
 
-# --- Artefactos de compilación de Unreal Engine ---
-Binaries/
-DerivedDataCache/
-Intermediate/
-Saved/
-Build/
+# --- Salida de compilación de Maven ---
+target/
 
-# --- Archivos generados del IDE ---
-.vs/
-.vscode/
+# --- IDEs ---
 .idea/
-*.sln
-*.xcworkspace
-*.xcodeproj
-*.VC.db
-*.opensdf
-*.opendb
-*.sdf
-*.suo
-*.target
-*.modules
-*.uprojectdirs
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+nb-projects/
 
 # --- Sistema operativo ---
 .DS_Store
 Thumbs.db
 
+# --- Exportaciones de la aplicación ---
+exportaciones/*.png
+exportaciones/*.json
+
 # --- IMPORTANTE: sí se versionan ---
 # propuesta5.html   (propuesta original del proyecto)
 # Docs/             (documentación)
-# Source/           (código C++)
-# Config/           (configuración del proyecto)
-# Content/          (assets .uasset del editor — se agregan con Git LFS si crecen)
+# src/              (código Java)
+# pom.xml           (definición del proyecto Maven)
+# scripts/          (utilidades de instalación y automatización)

@@ -19,6 +19,15 @@ existen se omiten (se identifican por título).
 import json
 import subprocess
 import sys
+import importlib.util
+from pathlib import Path
+
+# Carga el mapa de sustituciones del stack (scripts/sincronizar-stack.py)
+_spec = importlib.util.spec_from_file_location(
+    "sincronizar_stack", Path(__file__).with_name("sincronizar-stack.py"))
+_sync = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_sync)
+aplicar = _sync.aplicar  # normaliza textos al stack Java + JavaFX
 
 REPO = "SaulCr0c0/LaboratorioOptica"
 OWNER = "SaulCr0c0"
@@ -293,14 +302,17 @@ def crear_issues():
     try:
         for i in json.loads(gh("issue", "list", "--repo", REPO, "--state", "all",
                                "--limit", "200", "--json", "number,title,url") or "[]"):
-            existentes[i["title"]] = (i["number"], i["url"])
+            # Clave = prefijo de tarea "T#.#" del título (tolerante a reescrituras de título)
+            clave = i["title"].split(":")[0].strip()
+            existentes[clave] = (i["number"], i["url"])
     except (ValueError, KeyError):
         pass
     creadas = {}
     for t in TASKS:
-        titulo = f'{t["tid"]}: {t["titulo"]}'
-        if titulo in existentes:
-            num, url = existentes[titulo]
+        titulo = aplicar(f'{t["tid"]}: {t["titulo"]}')
+        # Idempotencia por clave de tarea (prefijo "T#.#"), tolerante a cambios de título
+        if t["tid"] in existentes:
+            num, url = existentes[t["tid"]]
             creadas[t["tid"]] = (num, url)
             print(f'  ↷ #{num} {t["tid"]} (ya existía)')
             continue
@@ -311,7 +323,7 @@ def crear_issues():
         for r in (["Motor", "UI"] if t["resp"] == "Motor + UI" else [t["resp"]]):
             args += ["--label", r]
         args += ["--body-file", "-"]
-        url = gh(*args, stdin=cuerpo_issue(t))
+        url = gh(*args, stdin=aplicar(cuerpo_issue(t)))
         num = int(url.rstrip("/").rsplit("/", 1)[-1])
         creadas[t["tid"]] = (num, url)
         print(f'  ✓ #{num} {t["tid"]}')
