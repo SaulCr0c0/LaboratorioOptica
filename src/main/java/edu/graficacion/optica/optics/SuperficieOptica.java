@@ -50,6 +50,15 @@ public class SuperficieOptica {
     public double intersectar(RayoOptico rayo) {
         double[] o = rayo.origen.aCartesiano();
         double[] d = rayo.direccion;
+
+        if (geometria.normalExplicita != null) {
+            // Plano (cuádrica degenerada): intersección directa y estable. La
+            // fórmula cuadrática general cancela catastróficamente aquí porque el
+            // discriminante es exactamente cero (estabilidad numérica, tema 3.11)
+            double t = geometria.interseccionPlano(o, d);
+            return t > EPSILON_T ? t : Double.NaN;
+        }
+
         double[] abc = geometria.coeficientesInterseccion(o, d);
         double a = abc[0];
         double b = abc[1];

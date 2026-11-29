@@ -68,6 +68,29 @@ public class BancoOptico {
         return banco;
     }
 
+    /**
+     * Preset «microscopio compuesto de 3 lentes» (T3.1): objetivo + lente
+     * intermedia + ocular sobre el eje óptico. Verificación paraxial
+     * (1/s + 1/s' = 1/f por etapa, objeto en x = 0):
+     * <pre>
+     *   Objetivo   f = 10 mm en x =  14  → s = 14, s' = 35.0, m = −2.5  (imagen en x =  49)
+     *   Intermedia f = 20 mm en x =  77  → s = 28, s' = 70.0, m = −2.5  (imagen en x = 147)
+     *   Ocular     f = 25 mm en x = 182  → s = 35, s' = 87.5, m = −2.5  (imagen en x = 269.5)
+     * </pre>
+     * Aumento total m = (−2.5)³ = <b>−15.625×</b> (imagen final real e invertida
+     * a 87.5 mm del ocular). El aumento total coincide con
+     * M_objetivo × M_ocular (grupo lente intermedia + ocular).
+     */
+    public static BancoOptico presetMicroscopio() {
+        BancoOptico banco = new BancoOptico();
+        // Objeto: punto luminoso en x = 0 cuyo cono cubre la apertura del objetivo (±2 mm en x = 14)
+        banco.agregar(ElementoOptico.crearFuentePuntual(0.0, 17, 2.0, 14.0));
+        banco.agregar(ElementoOptico.crearLente(14.0, 10.0, 3.0, 1.5, 3.0));   // objetivo
+        banco.agregar(ElementoOptico.crearLente(77.0, 20.0, 4.0, 1.5, 3.0));   // lente intermedia
+        banco.agregar(ElementoOptico.crearLente(182.0, 25.0, 5.0, 1.5, 4.0));  // ocular
+        return banco;
+    }
+
     /** Escena de prueba del Sprint 1 (esfera de vidrio + plano inclinado + espejo). */
     public static BancoOptico escenaPruebaS1() {
         BancoOptico banco = new BancoOptico();

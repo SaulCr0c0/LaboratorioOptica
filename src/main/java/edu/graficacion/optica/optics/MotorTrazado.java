@@ -26,11 +26,13 @@ public class MotorTrazado {
     public static class ConfigTrazado {
         /** Máximo de encuentros (refracciones/reflexiones) por rayo. */
         public int maxRebotes = 16;
-        /** Umbral t mínimo para considerar válida una intersección (evita auto-impacto). */
-        public double epsilonDistancia = 1.0e-6;
+        /** Desplazamiento del origen del rayo tras un impacto, para evitar auto-impacto (mm).
+         *  Debe superar el ruido de la intersección con la superficie recién abandonada. */
+        public double epsilonDistancia = 1.0e-3;
         /** Ángulo límite (rad) bajo el cual la incidencia tangencial se trata como RIT. */
         public double epsilonTangencial = 1.0e-6;
-        /** Modo paraxial ideal vs. óptica real con aberraciones. */
+        /** Modo paraxial ideal (las lentes completas se comportan como lente delgada
+         *  en su plano medio) vs. óptica real (Snell en cada superficie, con aberraciones). */
         public boolean modoParaxialIdeal = true;
         /** Límite de rayos vivos simultáneos por haz (control de costo). */
         public int maxRayosPorHaz = 256;
@@ -139,7 +141,8 @@ public class MotorTrazado {
                 break;
             }
 
-            if (impacto.elemento.tipo == ElementoOptico.Tipo.LENTE_DELGADA) {
+            if (impacto.elemento.tipo == ElementoOptico.Tipo.LENTE_DELGADA
+                    || (config.modoParaxialIdeal && impacto.elemento.esLenteCompleta())) {
                 // Lente ideal delgada (modo paraxial ideal): m' = m − y/f
                 aplicarLenteDelgada(rayo, impacto.elemento, punto);
                 tipoTramo = SegmentoTrazado.Tipo.REFRACTADO;
@@ -268,8 +271,15 @@ public class MotorTrazado {
                     mejor = evaluar(rayo, e, e.superficieDelantera, mejor);
                     break;
                 case LENTE:
-                    mejor = evaluar(rayo, e, e.superficieDelantera, mejor);
-                    mejor = evaluar(rayo, e, e.superficieTrasera, mejor);
+                    if (config.modoParaxialIdeal && e.esLenteCompleta()) {
+                        // Modo paraxial ideal: la lente completa se aproxima por su
+                        // plano medio (T3.3); el desvío se aplica como lente delgada
+                        mejor = evaluar(rayo, e, e.superficiePlanoMedio(), mejor);
+                    } else {
+                        // Modo real: refracción de Snell en cada superficie esférica
+                        mejor = evaluar(rayo, e, e.superficieDelantera, mejor);
+                        mejor = evaluar(rayo, e, e.superficieTrasera, mejor);
+                    }
                     break;
                 default:
                     break;
@@ -281,6 +291,11 @@ public class MotorTrazado {
     private Impacto evaluar(RayoOptico rayo, ElementoOptico e, SuperficieOptica s, Impacto mejor) {
         double t = s.intersectar(rayo);
         if (Double.isNaN(t)) {
+            return mejor;
+        }
+        // Apertura útil (punto-en-círculo): la superficie está recortada a su
+        // apertura física; fuera de ella no existe y el rayo la atraviesa
+        if (!s.puntoEnApertura(rayo.puntoEn(t))) {
             return mejor;
         }
         if (mejor == null || t < mejor.t) {

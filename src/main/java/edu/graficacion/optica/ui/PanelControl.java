@@ -4,6 +4,7 @@ import edu.graficacion.optica.optics.BancoOptico;
 import edu.graficacion.optica.optics.ElementoOptico;
 import javafx.geometry.Insets;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.Slider;
@@ -64,11 +65,25 @@ public class PanelControl extends VBox {
         botonesAlta2.getChildren().add(boton("🗑 Eliminar", this::eliminarSeleccionado));
         getChildren().add(botonesAlta2);
 
-        // Presets (T2.5)
+        // Presets (T2.5, T3.1)
         HBox presets = new HBox(4);
         presets.getChildren().add(boton("Preset: lente delgada", () -> copiarDesde(BancoOptico.presetLenteDelgada())));
+        presets.getChildren().add(boton("Preset: microscopio", () -> copiarDesde(BancoOptico.presetMicroscopio())));
         presets.getChildren().add(boton("Escena de prueba", () -> copiarDesde(BancoOptico.escenaPruebaS1())));
         getChildren().add(presets);
+
+        // Modo de trazado: paraxial ideal vs. óptica real (T3.3)
+        HBox modoTrazado = new HBox(8);
+        modoTrazado.getChildren().add(new Label("Modo:"));
+        ComboBox<String> modo = new ComboBox<>();
+        modo.getItems().addAll("Paraxial ideal", "Real");
+        modo.setValue("Paraxial ideal");
+        modo.valueProperty().addListener((o, a, b) -> {
+            banco.motor.config.modoParaxialIdeal = "Paraxial ideal".equals(b);
+            alCambiar.run();
+        });
+        modoTrazado.getChildren().add(modo);
+        getChildren().add(modoTrazado);
 
         // Panel de propiedades del elemento seleccionado (T2.2)
         getChildren().add(tituloPropiedades);

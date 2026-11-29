@@ -15,7 +15,7 @@ El documento original del proyecto es [`propuesta5.html`](propuesta5.html).
 | Esqueleto Java + JavaFX (compila y pasa pruebas) | ✅ Completado |
 | Sprint 1 — Núcleo matemático y motor de trazado | ✅ **Completado** (41 pruebas JUnit) |
 | Sprint 2 — Banco óptico interactivo + diagrama 2D | ✅ **Completado** (54 pruebas JUnit) |
-| Sprint 3 — Microscopio compuesto + mediciones + vista 3D | ⏳ Pendiente |
+| Sprint 3 — Microscopio compuesto + mediciones + vista 3D | ✅ **Completado** (91 pruebas JUnit) |
 | Sprint 4 — Sensor, aberraciones, exportación y pulido | ⏳ Pendiente |
 
 > 📜 **Historial:** el proyecto se inició con Unreal Engine 5, pero se cambió a **Java + JavaFX** porque el motor provocaba inestabilidad en el equipo y el docente pidió no repetir tecnologías usadas por otros grupos (JS/React · Python/NumPy · C#/Unity · C++/OpenCV). El tablero Kanban, las HUs, las tareas y los sprints **no cambiaron**: solo el stack del código.

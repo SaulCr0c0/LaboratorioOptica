@@ -59,12 +59,22 @@ public class ElementoOptico {
 
     /**
      * Lente biconvexa con las dos superficies esféricas + grosor + índice n
-     * (criterio de aceptación de T2.1). Radios por la fórmula del fabricante de
-     * lentes simplificada: R = 2·(n−1)·f.
+     * (criterio de aceptación de T2.1). El radio se calcula con la fórmula del
+     * fabricante para lente gruesa simétrica (R1 = R, R2 = −R), de modo que la
+     * lente real tenga exactamente la distancia focal pedida:
+     * <pre>
+     *   1/R = [n − √(n² − n·t/f)] / ((n−1)·t)      (límite t → 0: R = 2·(n−1)·f)
+     * </pre>
+     * que despejada sin cancelación numérica da R = (n−1)·(n + √(n² − n·t/f))·f / n.
+     * Así el modo «real» solo se aparta del paraxial por aberraciones, no por
+     * una diferencia de potencia.
      */
     public static ElementoOptico crearLente(double x, double distanciaFocal, double radioApertura,
                                             double indice, double grosor) {
-        double r = 2.0 * (indice - 1.0) * distanciaFocal;
+        double radicando = indice * indice - indice * grosor / distanciaFocal;
+        double r = radicando > 0.0
+                ? (indice - 1.0) * (indice + Math.sqrt(radicando)) * distanciaFocal / indice
+                : 2.0 * (indice - 1.0) * distanciaFocal; // fallback delgado si no hay solución
         ElementoOptico e = new ElementoOptico();
         e.tipo = Tipo.LENTE;
         e.posicion = new double[]{x, 0.0, 0.0};
@@ -156,6 +166,52 @@ public class ElementoOptico {
         e.colimada = false;
         e.distanciaReferencia = distanciaReferencia;
         return e;
+    }
+
+    // ---------- Modelo paraxial ideal vs. óptica real (T3.3) ----------
+
+    /**
+     * ¿Es una lente completa (par de superficies) y no una superficie óptica suelta?
+     * Las lentes completas se aproximan como lente delgada en el modo «paraxial
+     * ideal»; las superficies sueltas (esferas, semiespacios) siempre se trazan
+     * por refracción real (ley de Snell).
+     */
+    public boolean esLenteCompleta() {
+        return tipo == Tipo.LENTE
+                && superficieDelantera != null && superficieTrasera != null
+                && superficieDelantera != superficieTrasera;
+    }
+
+    /**
+     * Plano medio de la lente (x = posición): superficie de apoyo del modelo
+     * paraxial ideal, en el que la lente completa desvía cada rayo como lente
+     * delgada de foco {@code distanciaFocal} en su plano central.
+     */
+    public SuperficieOptica superficiePlanoMedio() {
+        SuperficieOptica s = new SuperficieOptica();
+        s.tipo = SuperficieOptica.Tipo.PLANO;
+        s.geometria = Cuadrica.plano(posicion[0], posicion[1], posicion[2], -1.0, 0.0, 0.0);
+        s.indiceExterno = 1.0;
+        s.indiceInterno = 1.0;
+        s.radioApertura = superficieDelantera != null ? superficieDelantera.radioApertura : 10.0;
+        s.centroApertura = posicion.clone();
+        return s;
+    }
+
+    // ---------- Orientación con cuaternios (T3.6) ----------
+
+    /**
+     * Interpola la orientación del elemento hacia {@code destino} con slerp
+     * (camino corto, sin gimbal lock): alfa = 0 conserva la orientación actual,
+     * alfa = 1 alcanza {@code destino}.
+     */
+    public void interpolarOrientacion(Cuaternio destino, double alfa) {
+        orientacion = Cuaternio.slerp(orientacion, destino, alfa);
+    }
+
+    /** Orienta el eje óptico local (+X) del elemento hacia una dirección (cuaternios). */
+    public void orientarHacia(double dx, double dy, double dz) {
+        orientacion = Cuaternio.orientarHacia(dx, dy, dz);
     }
 
     // ---------- Verificaciones geométricas (tema 3.11) ----------

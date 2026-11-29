@@ -58,6 +58,16 @@ public class Cuaternio {
     }
 
     /**
+     * Cuaternio de rotación de {@code angulo} radianes alrededor de un eje unitario
+     * (representación eje-ángulo → cuaternio, sin gimbal lock).
+     */
+    public static Cuaternio rotacionEje(double[] eje, double angulo) {
+        double[] e = OpticaMatematica.normalizar(eje);
+        double s = Math.sin(angulo / 2.0);
+        return new Cuaternio(Math.cos(angulo / 2.0), e[0] * s, e[1] * s, e[2] * s);
+    }
+
+    /**
      * Cuaternio que rota el eje +X (eje óptico local) hacia la dirección indicada.
      * Sin gimbal lock: los casos paralelo y antiparalelo se resuelven explícitamente.
      */

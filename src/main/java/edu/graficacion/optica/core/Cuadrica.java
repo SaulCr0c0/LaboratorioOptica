@@ -24,6 +24,13 @@ public class Cuadrica {
      */
     public double[] normalExplicita = null;
 
+    /**
+     * Término independiente del plano explícito (n·X = d0) para cuádricas
+     * degeneradas creadas con {@link #plano}. Permite la intersección directa
+     * y estable {@link #interseccionPlano} (el gradiente se anula en el plano).
+     */
+    public double planoD0 = Double.NaN;
+
     /** Evalúa la forma cuadrática Pᵀ Q P para un punto homogéneo. */
     public double evaluar(PuntoHomogeneo p) {
         double[] v = {p.x, p.y, p.z, p.w};
@@ -68,6 +75,28 @@ public class Cuadrica {
     }
 
     /**
+     * Intersección rayo-plano estable para cuádricas degeneradas (planos).
+     * La cuádrica del plano es un trinomio cuadrado perfecto (discriminante 0),
+     * por lo que la fórmula cuadrática general pierde precisión por cancelación
+     * catastrófica; aquí se resuelve directamente n·(O + t·D) = d0.
+     *
+     * @return distancia t del impacto (puede ser ≤ 0), o {@code Double.NaN} si el
+     *         rayo es paralelo al plano
+     */
+    public double interseccionPlano(double[] origen, double[] direccion) {
+        if (normalExplicita == null || Double.isNaN(planoD0)) {
+            return Double.NaN;
+        }
+        double[] n = normalExplicita;
+        double denominador = n[0] * direccion[0] + n[1] * direccion[1] + n[2] * direccion[2];
+        if (Math.abs(denominador) < 1.0e-12) {
+            return Double.NaN; // paralelo al plano
+        }
+        double numerador = planoD0 - (n[0] * origen[0] + n[1] * origen[1] + n[2] * origen[2]);
+        return numerador / denominador;
+    }
+
+    /**
      * Transformación homogénea 4×4 aplicada a la cuádrica: Q' = M⁻ᵀ · Q · M⁻¹.
      * Permite posicionar/rotar superficies (temas 3.4 y 3.6).
      */
@@ -76,14 +105,17 @@ public class Cuadrica {
         double[][] invT = Matriz4x4.transpuesta(inv);
         Cuadrica resultado = new Cuadrica();
         resultado.q = Matriz4x4.multiplicar(Matriz4x4.multiplicar(invT, q), inv);
-        if (normalExplicita != null) {
-            // Las normales (vectores directores) se transforman con la inversa-transpuesta
-            double[] n = {normalExplicita[0], normalExplicita[1], normalExplicita[2], 0.0};
-            double[] nt = new double[4];
+        if (normalExplicita != null && !Double.isNaN(planoD0)) {
+            // El factor de rango 1 del plano, v = (n, −d0), se transforma con la
+            // inversa-transpuesta; la normal se normaliza y d0 escala en consecuencia
+            double[] v = {normalExplicita[0], normalExplicita[1], normalExplicita[2], -planoD0};
+            double[] vt = new double[4];
             for (int i = 0; i < 4; i++) {
-                nt[i] = invT[i][0] * n[0] + invT[i][1] * n[1] + invT[i][2] * n[2] + invT[i][3] * n[3];
+                vt[i] = invT[i][0] * v[0] + invT[i][1] * v[1] + invT[i][2] * v[2] + invT[i][3] * v[3];
             }
-            resultado.normalExplicita = OpticaMatematica.normalizar(new double[]{nt[0], nt[1], nt[2]});
+            double norma = Math.sqrt(vt[0] * vt[0] + vt[1] * vt[1] + vt[2] * vt[2]);
+            resultado.normalExplicita = OpticaMatematica.normalizar(new double[]{vt[0], vt[1], vt[2]});
+            resultado.planoD0 = -vt[3] / norma;
         }
         return resultado;
     }
@@ -118,6 +150,7 @@ public class Cuadrica {
             }
         }
         s.normalExplicita = n; // cuádrica degenerada: el gradiente se anula sobre el plano
+        s.planoD0 = n[0] * px + n[1] * py + n[2] * pz;
         return s;
     }
 
