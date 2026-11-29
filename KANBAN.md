@@ -114,7 +114,9 @@ Una tarjeta está **Hecha** cuando:
 
 | ID | Tarea | Responsable | Horas | Prioridad |
 |---|---|---|---|---|
-| *(Tareas HU-3 = T2.4, T2.5, T2.6 de la tabla anterior; el tablero usa la etiqueta `HU-3`)* | | | | |
+| T2.4 | Widget C++ del diagrama 2D con window-viewport, rayos marginales y principales | UI | 5h | Must |
+| T2.5 | Preset «lente delgada + objeto» | UI | 2h | Must |
+| T2.6 | Zoom sincronizado entre viewports (tema 3.10) | UI | 1.5h | Could |
 
 ---
 
@@ -131,7 +133,6 @@ Una tarjeta está **Hecha** cuando:
 | T3.1 | Preset microscopio compuesto de 3 lentes | Ambos | 3h | Must |
 | T3.2 | Mediciones: imagen real/virtual, aumento lateral, focal efectiva (matrices ABCD + verificación por trazado) | Motor | 4h | Must |
 | T3.3 | Modos "paraxial ideal" vs "real" | Motor | 3h | Must |
-| T3.6 | Interpolar orientaciones con slerp | Motor | 1h | Could |
 
 ---
 
@@ -146,6 +147,7 @@ Una tarjeta está **Hecha** cuando:
 |---|---|---|---|---|
 | T3.4 | Órbita de cámara con cuaterniones (sin gimbal lock) | UI | 3h | Must |
 | T3.5 | Multi-viewport sincronizado: diagrama 2D · vista 3D · plano focal | UI | 3h | Must |
+| T3.6 | Interpolar orientaciones de elementos con slerp | Motor | 1h | Could |
 
 ---
 
@@ -185,13 +187,15 @@ Una tarjeta está **Hecha** cuando:
 
 | Sprint | Tareas | Horas Motor | Horas UI | Horas Ambos | Total |
 |---|---|---|---|---|---|
-| S1 | T1.1 – T1.6 | 6.5h | 2h | 1h | 9.5h |
-| S2 | T2.1 – T2.6 | 6h | 12.5h | — | 18.5h |
-| S3 | T3.1 – T3.6 | 8h | 6h | 3h | 17h |
-| S4 | T4.1 – T4.6 | 4h | 4h | 5h | 13h |
-| **Total** | **22 tareas** | **24.5h** | **24.5h** | **9h** | **58h** |
+| S1 | T1.1 – T1.6 (6) | 9.5h | 2h | 1h | 12.5h |
+| S2 | T2.1 – T2.6 (6) | 6h | 12.5h | — | 18.5h |
+| S3 | T3.1 – T3.6 (6) | 8h | 6h | 3h | 17h |
+| S4 | T4.1 – T4.6 (6) | 6h | 6h | 5h | 17h |
+| **Total** | **24 tareas** | **29.5h** | **26.5h** | **9h** | **65h** |
 
-> Las tareas marcadas **Could** (T1.6, T2.6, T3.6, T4.6 — 6.5h) son las primeras en recortarse si el tiempo se comprime (**ruta exprés de 4 días**: eliminar los *Could* y reducir T4.2 a spot diagram con 2 aberraciones).
+> T4.1 (4h) es compartido *Motor + UI*: se reparte 2h/2h en el cuadro.
+
+> Las tareas marcadas **Could** (T2.6, T3.6, T4.6 — 4.5h) son las primeras en recortarse si el tiempo se comprime (**ruta exprés de 4 días**: eliminar los *Could* —y de ser necesario T1.6 *Should*, 1.5h— y reducir T4.2 a spot diagram con 2 aberraciones).
 
 ---
 
@@ -206,6 +210,8 @@ Una tarjeta está **Hecha** cuando:
 ---
 
 ## 8. Tablero en GitHub Projects (cómo cargarlo)
+
+> ⚡ **Automatizado:** `python3 scripts/armar-tablero.py` crea las 17 etiquetas, las 24 issues y el tablero **"Laboratorio Óptica — Kanban"** con sus columnas y la vista tipo board (requiere `gh` autenticado con permisos `project` y `read:project`). Los pasos siguientes son la referencia manual.
 
 1. En `github.com/SaulCr0c0/LaboratorioOptica` → pestaña **Projects** → **New project** → plantilla **Basic board** → nombre: *Laboratorio Óptica — Kanban*.
 2. Renombra las columnas: `Backlog` · `Por hacer` · `En curso` · `En prueba` · `Hecho`.
@@ -241,6 +247,7 @@ Una tarjeta está **Hecha** cuando:
 | Fecha | Sprint | Decisión / avance |
 |---|---|---|
 | (Día 1) | — | Arquitectura definida; documentación (README, KANBAN, ARQUITECTURA) y esqueleto del proyecto UE publicados en el repositorio |
+| (Día 1) | — | Tablero Kanban creado en GitHub Projects: 17 etiquetas + 24 issues (T1.1–T4.6) con columnas Backlog · Por hacer · En curso · En prueba · Hecho |
 | | S1 | |
 | | S2 | |
 | | S3 | |

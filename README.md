@@ -32,6 +32,11 @@ LaboratorioOptica/
 ├── Docs/
 │   └── ARQUITECTURA.md          ← Arquitectura técnica: clases, flujos y decisiones
 │
+├── scripts/                     ← Utilidades de instalación y automatización
+│   ├── instalar-deps.sh         ← Instala toolchain C++ y librerías del editor (Fedora)
+│   ├── instalar-unreal.sh       ← Compila Unreal Engine 5.6 desde el código fuente
+│   └── armar-tablero.py         ← Arma el tablero Kanban en GitHub (etiquetas + issues + Projects)
+│
 ├── LaboratorioOptica.uproject   ← Archivo de proyecto de Unreal Engine (ábrelo para trabajar)
 ├── Config/                      ← Configuración del proyecto UE (motor y juego)
 │   ├── DefaultEngine.ini
@@ -83,6 +88,7 @@ LaboratorioOptica/
 | Qué hace una clase específica | Su cabecera en `Source/LaboratorioOptica/Public/` (cada una documenta su HU, sprint y tareas) |
 | El enunciado original del proyecto | [`propuesta5.html`](propuesta5.html) |
 | Cómo se arma el tablero en GitHub | [`KANBAN.md`](KANBAN.md) → sección "Tablero en GitHub Projects" |
+| Cómo instalar las dependencias y Unreal | [`scripts/`](scripts/) → `instalar-deps.sh` e `instalar-unreal.sh` |
 
 ---
 
@@ -91,6 +97,8 @@ LaboratorioOptica/
 - **Unreal Engine 5.3 o superior** (el `.uproject` está asociado a 5.6; si tu versión es otra, cambia el campo `EngineAssociation` en `LaboratorioOptica.uproject`)
 - IDE: **Visual Studio 2022** (Windows) con el workload "Game development with C++", **Rider**, o un editor C++ en Linux
 - **Git** (y cuenta GitHub para el tablero Kanban)
+
+> 💡 En Fedora hay scripts listos: `sudo ./scripts/instalar-deps.sh` instala el toolchain C++ y las librerías del editor, y `./scripts/instalar-unreal.sh` clona y compila Unreal Engine 5.6 desde el código fuente (requiere vincular tu cuenta Epic: <https://www.unrealengine.com/account/connections>).
 
 ## ▶️ Cómo abrir y ejecutar
 
