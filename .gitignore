@@ -1,31 +1,15 @@
-# ==========================================================
-# .gitignore — Laboratorio Virtual de Óptica Geométrica
-# Proyecto Java + JavaFX (Maven)
-# ==========================================================
+# Dependencias de Godot
+.godot/
 
-# --- Salida de compilación de Maven ---
-target/
+# Salidas de exportación
+*.translation
+export.cfg
+export_presets.cfg
 
-# --- IDEs ---
-.idea/
-*.iml
-.vscode/
-.settings/
-.classpath
-.project
-nb-projects/
+# Artefactos de pruebas / exportación locales
+/tmp/
+*.tmp
 
-# --- Sistema operativo ---
+# Sistema
 .DS_Store
-Thumbs.db
-
-# --- Exportaciones de la aplicación ---
-exportaciones/*.png
-exportaciones/*.json
-
-# --- IMPORTANTE: sí se versionan ---
-# propuesta5.html   (propuesta original del proyecto)
-# Docs/             (documentación)
-# src/              (código Java)
-# pom.xml           (definición del proyecto Maven)
-# scripts/          (utilidades de instalación y automatización)
+*~

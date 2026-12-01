@@ -2,7 +2,7 @@
 
 > **Proyecto:** Laboratorio Virtual de Óptica Geométrica (Propuesta 5 · Graficación)
 > **Metodología:** Kanban con cadencia de sprints (estilo Scrumban) · **Duración total: 5 días · 4 sprints**
-> **Equipo:** 2 integrantes — roles fijos **Motor (Java)** y **Visualización/UI**
+> **Equipo:** 2 integrantes — roles fijos **Motor (GDScript)** y **Visualización/UI**
 > **Tablero:** GitHub Projects → `git@github.com:SaulCr0c0/LaboratorioOptica.git`
 
 ---
@@ -76,7 +76,7 @@ Una tarjeta está **Hecha** cuando:
 
 | ID | Tarea | Responsable | Horas | Prioridad |
 |---|---|---|---|---|
-| T1.1 | Repo Git + proyecto Java + JavaFX (Maven) + tablero GitHub Projects | Ambos | 1h | Must |
+| T1.1 | Repo Git + proyecto Godot 4 (GDScript) + tablero GitHub Projects | Ambos | 1h | Must |
 | T1.2 | Tipos base: `RayoOptico`, `PuntoHomogeneo`, `Cuadrica` (matriz 4×4) | Motor | 2h | Must |
 | T1.3 | Intersecciones rayo-esfera / rayo-plano / rayo-cuádrica (ec. 2.º grado) + pruebas | Motor | 3h | Must |
 | T1.4 | Reflexión especular + ley de Snell vectorial + ángulo crítico/RIT + umbral ε | Motor | 3h | Must |
@@ -95,10 +95,10 @@ Una tarjeta está **Hecha** cuando:
 
 | ID | Tarea | Responsable | Horas | Prioridad |
 |---|---|---|---|---|
-| T2.1 | Clases Java: `ALensActor`, `AMirrorActor`, `AApertureActor`, `ALightSourceActor` con gizmos | Motor | 4h | Must |
-| T2.2 | UI JavaFX en español: selección, posición y edición de parámetros | UI | 4h | Must |
+| T2.1 | Elementos 3D: `lente`, `espejo`, `diafragma`, `fuente` con monturas y gizmos | Motor | 4h | Must |
+| T2.2 | UI en español: selección, posición y edición de parámetros | UI | 4h | Must |
 | T2.3 | Recorte por diafragmas (punto-en-círculo) + clipping y culling de rayos | Motor | 2h | Must |
-| T2.4 | Componente JavaFX del diagrama 2D con window-viewport, rayos marginales y principales | UI | 5h | Must |
+| T2.4 | Componente del diagrama 2D con window-viewport, rayos marginales y principales | UI | 5h | Must |
 | T2.5 | Preset "lente delgada + objeto" | UI | 2h | Must |
 | T2.6 | Zoom sincronizado entre viewports (tema 3.10) | UI | 1.5h | Could |
 
@@ -114,7 +114,7 @@ Una tarjeta está **Hecha** cuando:
 
 | ID | Tarea | Responsable | Horas | Prioridad |
 |---|---|---|---|---|
-| T2.4 | Componente JavaFX del diagrama 2D con window-viewport, rayos marginales y principales | UI | 5h | Must |
+| T2.4 | Componente del diagrama 2D con window-viewport, rayos marginales y principales | UI | 5h | Must |
 | T2.5 | Preset «lente delgada + objeto» | UI | 2h | Must |
 | T2.6 | Zoom sincronizado entre viewports (tema 3.10) | UI | 1.5h | Could |
 
@@ -254,6 +254,7 @@ Una tarjeta está **Hecha** cuando:
 | (Día 3) | S2 | **Sprint 2 completado (T2.1–T2.6):** banco óptico interactivo (`BancoOptico` + `PanelControl` con interfaz en español), gizmos de edición (clic/arrastre), 4 elementos con fábricas, recorte por diafragmas y culling/clipping del frustum del sensor, diagrama 2D con window-viewport y rayos marginales/principales, preset «lente delgada + objeto» verificado con 1/f = 1/s + 1/s' y zoom sincronizado 2D↔3D. **54 pruebas JUnit ✅** |
 | (Día 4) | S3 | **Sprint 3 completado (T3.1–T3.6):** preset «microscopio compuesto de 3 lentes» (objetivo + lente intermedia + ocular → imagen real a 87.5 mm del ocular, aumento −15.625× = M_objetivo × M_ocular), mediciones por doble vía (matrices ABCD vs. trazado de rayos con verificación cruzada y errorRelativo), modos conmutables «paraxial ideal»/«real» (la aberración se cuantifica: error ≈ 0 vs ≈ 30 %), órbita de cámara con cuaternios sin gimbal lock y multi-viewport sincronizado (diagrama 2D · vista 3D · plano focal con la mancha de la imagen), slerp para orientaciones. Correcciones de estabilidad numérica: intersección rayo-plano directa (cuádrica degenerada de rango 1), recorte físico por apertura (punto-en-círculo) y radios de lente por la fórmula del fabricante gruesa. **91 pruebas JUnit ✅** |
 | (Día 5) | S4 | **Sprint 4 completado (T4.1–T4.6) — proyecto terminado:** sensor virtual H×W (`SensorTensor`: proyección perspectiva con factor de oblicuidad + splat bilineal) con la imagen formada en pantalla (`PanelSensor`), mapa de aberraciones (`MapaAberraciones`: esférica, cromática con Cauchy, coma y radio de spot) en falso color, slider de apertura (menos abertura ⇒ menos mancha: 10 mm → 1.2 mm), exportación PNG (diagrama + sensor) + JSON con mediciones (`Exportador`) y panel de explicación paso a paso con fórmulas y números reales (`ExplicacionTrazado`). Corrección: la apertura útil se mide en radial al eje óptico (el sagital de las superficies curvas consumía la abertura). **111 pruebas JUnit ✅** |
+| (Día 6) | — | **Pivote de stack: Java + JavaFX → Godot 4 (GDScript).** Se reescribe el proyecto para lograr vistas 3D de calidad con un motor de render moderno (materiales de cristal, sombras, haces emisivos, cámara orbital). Toda la lógica de `core/`, `optics/` y `analysis/` se conserva 1:1 en GDScript; la suite de pruebas ahora es headless propia (`tests/ejecutar_pruebas.gd`): **235 comprobaciones ✅** (`godot --headless -s tests/ejecutar_pruebas.gd`) |
 | | S1 | |
 | | S2 | |
 | | S3 | |
@@ -264,7 +265,7 @@ Una tarjeta está **Hecha** cuando:
 | Riesgo | Mitigación |
 |---|---|
 | Inestabilidad numérica en refracciones casi tangenciales (incidencia ~90°) | Umbral angular ε + fallback a reflexión interna total al superar el ángulo crítico |
-| Alto costo computacional con miles de rayos por frame | Trazado por lotes en Java (nunca en la capa de UI), límite de rayos por haz, culling temprano |
+| Alto costo computacional con miles de rayos por frame | Trazado por lotes en GDScript (nunca en la capa de UI), límite de rayos por haz, culling temprano |
 | Diferencia entre el modelo ideal (paraxial) y la óptica real | Modos conmutables "paraxial ideal" vs "real" con aberraciones cuantificadas |
 | Pérdida de precisión por punto flotante | Precisión doble (`double`, `vectores double[]`, `Cuadrica`) en distancias focales y plano focal |
 | Alcance vs. tiempo (5 días, equipo de 2) | Prioridades MoSCoW; los *Could* se recortan primero; integración al cierre de cada sprint |
