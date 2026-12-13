@@ -1,0 +1,7 @@
+\beamer@sectionintoc {1}{Introducción y objetivos}{3}{0}{1}
+\beamer@sectionintoc {2}{Marco práctico: planificación}{7}{0}{2}
+\beamer@sectionintoc {3}{Vista estática}{26}{0}{3}
+\beamer@sectionintoc {4}{Vista dinámica}{34}{0}{4}
+\beamer@sectionintoc {5}{Controles de la interfaz}{38}{0}{5}
+\beamer@sectionintoc {6}{Gestión del proyecto y resultados}{43}{0}{6}
+\beamer@sectionintoc {7}{Conclusiones}{52}{0}{7}

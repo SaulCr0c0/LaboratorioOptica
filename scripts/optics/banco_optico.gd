@@ -131,12 +131,21 @@ func distancia_objeto_a_lente() -> float:
 		return distancia_objeto
 	return l.posicion_x - posicion_objeto()
 
-## Distancia imagen teórica (paraxial) para la primera lente.
+## Distancia imagen teórica (paraxial) para la primera lente, medida desde ella.
+## Si un espejo posterior queda entre la lente y la imagen, la imagen se pliega
+## sobre él: x' = 2·x_espejo − x (el espejo del modelo es plano).
 func distancia_imagen_teorica() -> float:
 	var l = primera_lente()
 	if l == null:
 		return NAN
-	return OpticaMatematica.distancia_imagen(distancia_objeto_a_lente(), l.focal_efectiva())
+	var s2: float = OpticaMatematica.distancia_imagen(distancia_objeto_a_lente(), l.focal_efectiva())
+	if not is_finite(s2):
+		return s2
+	var x_imagen: float = l.posicion_x + s2
+	for e in elementos:
+		if e.tipo == ElementoOpticoScript.ESPEJO and e.posicion_x < x_imagen:
+			x_imagen = 2.0 * e.posicion_x - x_imagen
+	return x_imagen - l.posicion_x
 
 ## Matriz ABCD completa desde el objeto hasta `x_fin`.
 func matriz_sistema(x_fin: float = INF) -> RefCounted:

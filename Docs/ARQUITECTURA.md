@@ -98,7 +98,7 @@ El sistema es un **motor de trazado de rayos geométrico** (la matemática ópti
 
 - Suite headless propia en `tests/` (sin dependencias externas):
   `godot --headless --path . -s tests/ejecutar_pruebas.gd`
-- **12 suites · 235 comprobaciones** que cubren: núcleo matemático, Snell/reflexión/TIR,
+- **12 suites · 241 comprobaciones** que cubren: núcleo matemático, Snell/reflexión/TIR,
   intersecciones, lente delgada y gruesa, matriz ABCD, motor de trazado, window-viewport,
   banco óptico, sensor, aberraciones, exportación y la escena de UI.
 - El runner corre la suite en el **primer frame** (no en `_initialize()`), porque durante

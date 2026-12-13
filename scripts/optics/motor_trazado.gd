@@ -118,16 +118,18 @@ func _intersectar_elemento(rayo, elemento) -> Dictionary:
 	var punto: Vector3 = rayo.punto_en(t)
 	return { "t": t, "punto": punto, "bloqueado": not elemento.dentro_de_apertura(punto) }
 
-## Punto de cruce del eje óptico por el último tramo del rayo (útil para localizar la imagen).
+## Punto de cruce del eje óptico por el rayo (útil para localizar la imagen):
+## primer cruce estrictamente posterior al origen del rayo, en todo su recorrido.
+## Devuelve NAN si el rayo no vuelve a cruzar el eje.
 func cruce_eje(segmentos: Array) -> float:
-	if segmentos.is_empty():
-		return NAN
-	var ult = segmentos[segmentos.size() - 1]
-	var y0: float = ult.origen.y
-	var y1: float = ult.fin.y
-	if absf(y1 - y0) < 1e-12:
-		return NAN
-	var alfa: float = -y0 / (y1 - y0)
-	if alfa < 0.0 or alfa > 1.0:
-		return NAN
-	return lerp(ult.origen.x, ult.fin.x, alfa)
+	for seg in segmentos:
+		var y0: float = seg.origen.y
+		var y1: float = seg.fin.y
+		if absf(y1 - y0) < 1e-12:
+			continue
+		var alfa: float = -y0 / (y1 - y0)
+		# alfa > 0 descarta el falso cruce de un rayo que nace sobre el eje (y0 = 0):
+		# salir del eje no es cruzarlo.
+		if alfa > 1e-9 and alfa <= 1.0 + 1e-9:
+			return lerp(seg.origen.x, seg.fin.x, clampf(alfa, 0.0, 1.0))
+	return NAN

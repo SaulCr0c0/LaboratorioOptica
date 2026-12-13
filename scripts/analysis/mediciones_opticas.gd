@@ -30,12 +30,14 @@ func trazar_desde_objeto(banco, altura: float = NAN) -> Dictionary:
 		haz[clase] = motor.trazar_rayo(r, banco.elementos, clase)
 	return haz
 
-## Distancia imagen medida por trazado: cruce del eje óptico del rayo MARGINAL.
+## Distancia imagen medida por trazado: cruce del eje óptico del haz trazado
+## desde el eje (se prefiere el rayo MARGINAL; si la apertura lo recorta,
+## sirve el primer cruce disponible de otro haz).
 func distancia_imagen_trazada(banco) -> float:
 	var haz: Dictionary = trazar_desde_objeto(banco, 0.0)
 	if haz.is_empty():
 		return NAN
-	# Con altura 0, el rayo ordinario y el marginal son equivalentes; usamos cualquier haz.
+	# Con altura 0 todos los haces nacen sobre el eje; solo cuentan sus cruces posteriores.
 	var motor = MotorTrazadoScript.new()
 	for clase in haz:
 		var cruce: float = motor.cruce_eje(haz[clase])

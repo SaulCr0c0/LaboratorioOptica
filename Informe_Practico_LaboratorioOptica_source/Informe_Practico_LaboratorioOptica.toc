@@ -1,0 +1,36 @@
+\contentsline {section}{Introducción}{1}{section*.2}%
+\contentsline {section}{Objetivos}{2}{section*.3}%
+\contentsline {subsection}{Objetivo General}{2}{section*.4}%
+\contentsline {subsection}{Objetivos Específicos}{2}{section*.5}%
+\contentsline {section}{Marco Práctico}{3}{section*.6}%
+\contentsline {subsection}{Planificación}{3}{section*.7}%
+\contentsline {subsubsection}{Equipo y Roles}{3}{section*.8}%
+\contentsline {subsubsection}{Flujo de Trabajo}{3}{section*.10}%
+\contentsline {subsubsection}{Épicas}{4}{section*.12}%
+\contentsline {subsubsection}{Historias de Usuario}{5}{section*.14}%
+\contentsline {subsubsection}{Historias de Usuario en Formato BDD}{5}{section*.16}%
+\contentsline {subsubsection}{Requisitos Funcionales}{8}{section*.17}%
+\contentsline {subsubsection}{Requisitos No Funcionales}{10}{section*.18}%
+\contentsline {subsubsection}{Backlog}{11}{section*.20}%
+\contentsline {subsection}{Vista Estática}{13}{section*.21}%
+\contentsline {subsubsection}{Arquitectura y Reglas de Dependencia}{13}{section*.22}%
+\contentsline {subsubsection}{Inventario de Clases}{14}{section*.24}%
+\contentsline {subsubsection}{Diagramas de Clases}{15}{section*.25}%
+\contentsline {subsection}{Vista Dinámica}{18}{section*.26}%
+\contentsline {subsubsection}{Flujo de Actualización}{18}{section*.27}%
+\contentsline {subsubsection}{Diagrama de Comunicación}{18}{section*.28}%
+\contentsline {subsubsection}{Lectura del Diagrama de Comunicación}{20}{section*.29}%
+\contentsline {subsubsection}{Condiciones de Borde del Flujo}{20}{section*.31}%
+\contentsline {subsection}{Controles de la Interfaz}{21}{section*.32}%
+\contentsline {subsubsection}{Distribución de la Ventana}{21}{section*.33}%
+\contentsline {subsubsection}{Tabla de Controles}{21}{section*.34}%
+\contentsline {subsubsection}{Controles de la Vista 3D}{22}{section*.35}%
+\contentsline {subsubsection}{Controles Ausentes y Rutas de Exportación}{22}{section*.37}%
+\contentsline {section}{Gestión del Proyecto}{24}{section*.38}%
+\contentsline {subsection}{Tablero y Definición de Terminado}{24}{section*.39}%
+\contentsline {subsection}{Plan de Releases y Resultados}{24}{section*.40}%
+\contentsline {subsection}{Riesgos e Impedimentos}{28}{section*.42}%
+\contentsline {subsection}{Cadencias y Lecciones Aprendidas}{28}{section*.44}%
+\contentsline {section}{Conclusiones}{30}{section*.46}%
+\contentsline {subsection}{Cumplimiento de Objetivos y Síntesis de Verificación}{30}{section*.47}%
+\contentsline {section}{Referencias}{31}{section*.48}%

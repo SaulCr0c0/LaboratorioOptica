@@ -1,0 +1,793 @@
+\documentclass[12pt,letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[letterpaper,margin=25.4mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{pdflscape}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{setspace}
+\usepackage{indentfirst}
+\usepackage{ragged2e}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\usepackage{hyperref}
+
+\renewcommand{\contentsname}{Índice}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabla}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  urlcolor=black,
+  citecolor=black,
+  pdftitle={Laboratorio Virtual de Óptica Geométrica - Informe de la Parte Práctica},
+  pdfauthor={Boris Fernando Veliz Veliz}
+}
+
+% --- Formato APA 7.ª edición ---
+\doublespacing
+\setlength{\RaggedRightParindent}{12.7mm}
+\RaggedRight
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{3em}
+\raggedbottom
+\renewcommand{\arraystretch}{1.15}
+
+% Encabezado APA: número de página arriba a la derecha, sin línea divisoria
+\pagestyle{fancy}
+\fancyhf{}
+\rfoot{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\setlength{\headheight}{15pt}
+
+% Niveles de encabezado APA 7 (Nivel 1 centrado negrita, Nivel 2 izq. negrita, Nivel 3 izq. negrita cursiva)
+\setcounter{secnumdepth}{0}
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{\z@}%
+  {-1.5ex \@plus -0.5ex \@minus -.2ex}%
+  {0.6ex \@plus .2ex}%
+  {\RaggedRight\normalfont\large\bfseries}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}%
+  {-1.2ex \@plus -0.4ex \@minus -.2ex}%
+  {0.4ex \@plus .2ex}%
+  {\RaggedRight\normalfont\normalsize\bfseries}}
+\renewcommand{\subsubsection}{\@startsection{subsubsection}{3}{\z@}%
+  {-1.0ex \@plus -0.3ex \@minus -.2ex}%
+  {0.3ex \@plus .2ex}%
+  {\RaggedRight\normalfont\normalsize\bfseries\itshape}}
+\makeatother
+
+% Rótulos de Tablas y Figuras APA 7: "Tabla N" / "Figura N" en negrita arriba, título en cursiva debajo
+\captionsetup{
+  justification=raggedright,
+  singlelinecheck=false,
+  labelsep=newline,
+  labelfont=bf,
+  textfont=it,
+  position=top,
+  skip=4pt
+}
+
+\newcolumntype{L}[1]{>{\setlength{\RaggedRightParindent}{0pt}\RaggedRight\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\setlength{\RaggedRightParindent}{0pt}\RaggedRight\arraybackslash}X}
+
+\AtBeginEnvironment{table}{\setlength{\RaggedRightParindent}{0pt}}
+\AtBeginEnvironment{longtable}{\setlength{\RaggedRightParindent}{0pt}}
+\AtBeginEnvironment{figure}{\setlength{\RaggedRightParindent}{0pt}}
+
+\let\origunderscore\_
+\renewcommand{\_}{\origunderscore\allowbreak}
+
+\newcommand{\apanota}[1]{%
+  \par\vspace{4pt}{\singlespacing\small\setlength{\RaggedRightParindent}{0pt}\RaggedRight\noindent\textit{Nota.} #1\par}%
+}
+
+\begin{document}
+
+% --- CARÁTULA ADAPTADA (UMSS - FCyT) ---
+\begin{titlepage}
+  \thispagestyle{empty}
+  \singlespacing
+  \centering
+  \vspace*{0.4cm}
+  \includegraphics[width=5.6cm]{diagramas/logo_umss.png}\par
+  \vspace{0.35cm}
+  {\large UNIVERSIDAD MAYOR DE SAN SIMÓN}\par
+  {\large FACULTAD DE CIENCIAS Y TECNOLOGÍA}\par
+  \vspace{2.4cm}
+  {\LARGE \textbf{Laboratorio Virtual de Óptica Geométrica\\[4pt]}}\par
+  \vspace{0.4cm}
+  {\normalsize Graficación por Computadora --- Carrera de Ingeniería Informática}\par
+  \vspace{2.4cm}
+  \begin{tabular}{@{}l l@{}}
+    \textbf{Estudiantes:} & Córdova Villarroel Saúl \\
+    & Veliz Veliz Boris Fernando \\
+  \end{tabular}\par
+  \vfill
+  \textbf{Cochabamba, Bolivia}\par
+  \vspace{0.2cm}
+  \textbf{2026}\par
+  \vspace*{0.6cm}
+\end{titlepage}
+
+
+\clearpage
+\pagestyle{empty}
+\tableofcontents
+\clearpage
+\pagestyle{fancy}
+\pagenumbering{arabic}
+
+% ===========================================================================
+\section{Introducción}
+% ===========================================================================
+
+La enseñanza de la óptica geométrica (Hecht, 2017) exige que el estudiante relacione tres planos de conocimiento que suelen presentarse por separado: el fenómeno físico observable, el modelo matemático que lo describe y la representación gráfica que lo hace comprensible. En un laboratorio presencial, esa relación se construye manipulando bancos ópticos, lentes calibradas, espejos, diafragmas y fuentes de luz. En un simulador comercial, en cambio, el estudiante suele recibir una imagen final sin acceso a las operaciones vectoriales y matriciales que la producen. El problema práctico que aborda este proyecto es la ausencia de un entorno virtual abierto, verificable y didáctico que permita diseñar sistemas ópticos, trazar rayos en tiempo real, medir la imagen formada y explicar cada paso con su fundamento geométrico.
+
+La propuesta plantea exactamente esa necesidad: los laboratorios de óptica requieren equipos costosos y no permiten experimentar libremente sin riesgo de dañar componentes; además, los simuladores comerciales son «cajas negras» que muestran el resultado final pero no exponen la matemática subyacente. 
+
+Se implementa una aplicación de escritorio en Godot 4 con GDScript. La aplicación carga escenas predefinidas, traza haces de rayos, dibuja un diagrama 2D con transformación \textit{window-viewport}, construye una vista 3D del banco óptico, acumula impactos en un sensor virtual, calcula mediciones ópticas y exporta la escena a JSON y la vista 3D a PNG. La lógica matemática vive en \texttt{scripts/core}, \texttt{scripts/optics} y \texttt{scripts/analysis}, sin dependencia de la interfaz; la interfaz vive en \texttt{scripts/ui} y solo orquesta.
+
+% ===========================================================================
+\clearpage
+\section{Objetivos}
+% ===========================================================================
+
+\subsection{Objetivo General}
+Diseñar e implementar un laboratorio virtual de óptica geométrica, construido con Godot 4 y GDScript, que permita configurar sistemas ópticos, trazar rayos en tiempo real, visualizar la imagen en 2D y 3D, medir sus parámetros y explicar la matemática aplicada, con una arquitectura verificable.
+
+\subsection{Objetivos Específicos}
+\begin{itemize}
+  \item Representar rayos, superficies esféricas, planos e interacciones luz-materia de forma que el trazado sea numéricamente estable y verificable contra casos analíticos.
+  \item Modelar una lente delgada ideal y una lente gruesa real dentro del mismo motor, de modo que el estudiante pueda comparar el modelo paraxial con la óptica real.
+  \item Encadenar elementos ópticos, recortar rayos por apertura y diafragma, clasificar los rayos y localizar la imagen sin depender de la interfaz gráfica.
+  \item Transformar las coordenadas del banco en milímetros a píxeles del diagrama 2D y a la vista 3D, manteniendo la proporción y la coherencia entre vistas.
+
+\end{itemize}
+
+
+
+% ===========================================================================
+\clearpage
+\section{Marco Práctico}
+% ===========================================================================
+
+\subsection{Planificación}
+
+\subsubsection{Equipo y Roles}
+\begin{table}[H]
+  \singlespacing\small
+  \caption{Equipo, roles y entregables asignados}
+  \begin{tabularx}{\linewidth}{@{}l L{3.2cm} Y Y@{}}
+    \toprule
+    \textbf{Rol} & \textbf{Integrante} & \textbf{Responsabilidad principal} & \textbf{Entregables} \\
+    \midrule
+    Motor & Boris Fernando Veliz Veliz & Matemática, modelo óptico, trazado, matrices ABCD, sensor y mediciones & \texttt{scripts/core}, \texttt{scripts/optics}, \texttt{scripts/analysis}, pruebas de núcleo \\
+    Visualización/UI & Saúl Córdova Villarroel & Interfaz, panel de control, diagrama 2D, vista 3D, cámara orbital y plano focal & \texttt{scripts/ui}, escenas, pruebas de integración de UI \\
+    Ambos & Todo el equipo & Planificación, revisión cruzada, demos, documentación y cierre & Metodología y tablero, guía del proyecto, documentación de arquitectura y evidencias \\
+    \bottomrule
+  \end{tabularx}
+  \apanota{La separación de roles garantiza que cada tarjeta tenga un responsable visible y que la validación la realice un integrante distinto al autor.}
+\end{table}
+
+\subsubsection{Flujo de Trabajo}
+El flujo de trabajo sigue la metodología Kanban (Anderson, 2010): son cinco columnas, cada una con una regla explícita. El flujo es \textit{pull}: una tarjeta avanza cuando hay capacidad en la columna siguiente, no cuando alguien lo decide por calendario. Si una tarjeta se bloquea, el equipo ayuda a desbloquearla antes de abrir otra. La columna \textit{En prueba} es el punto de control de calidad y también el lugar donde se detectan los cuellos de botella.
+
+\begin{table}[H]
+  \singlespacing\small
+  \caption{Columnas y políticas del tablero Kanban}
+  \begin{tabularx}{\linewidth}{@{}l Y Y@{}}
+    \toprule
+    \textbf{Columna} & \textbf{Qué entra} & \textbf{Regla} \\
+    \midrule
+    Backlog & Todas las tareas de los cuatro sprints & Solo se reordena en la planificación de sprint \\
+    Por hacer & Tareas comprometidas del sprint en curso & Máximo el alcance del sprint; nada nuevo sin quitar algo \\
+    En curso & Tareas que alguien está ejecutando ahora & Máximo 2 por persona; tarjeta asignada con avatar \\
+    En prueba & Tarea terminada, esperando validación del compañero & La valida quien no la escribió; revisión cruzada \\
+    Hecho & Tarea validada que cumple la definición de terminado & Solo se mueve con evidencia adjunta y commit en \texttt{main} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+
+El límite de trabajo en curso es de 2 tarjetas por persona y 4 en total, aplicado sobre la columna \textit{En curso}. La columna \textit{En prueba} no tiene un límite numérico explícito, pero se prioriza la revisión pendiente antes de abrir una nueva tarjeta para evitar la multitarea y reducir el tiempo de tránsito.
+
+\subsubsection{Épicas}
+\begin{table}[H]
+  \singlespacing\small
+  \caption{Épicas del proyecto}
+  \begin{tabularx}{\linewidth}{@{}l l l Y@{}}
+    \toprule
+    \textbf{Épica} & \textbf{Historias} & \textbf{Release} & \textbf{Objetivo} \\
+    \midrule
+    E1. Motor matemático & HU-1 & R1 & Representar rayos y superficies, aplicar Snell, reflexión y TIR, y trazar sin interfaz \\
+    E2. Banco e interacción & HU-2, HU-3 & R2 & Cargar escenas, ajustar parámetros, recortar por apertura y dibujar el diagrama 2D \\
+    E3. Sistemas compuestos y 3D & HU-4, HU-5 & R3 & Resolver el microscopio, medir la imagen y visualizar el banco en 3D \\
+    E4. Análisis y entrega & HU-6, HU-7 & R4 & Acumular la imagen en el sensor, clasificar aberraciones, exportar y explicar \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsubsection{Historias de Usuario}
+\begin{table}[H]
+  \singlespacing\small
+  \caption{Historias de usuario}
+  \begin{tabularx}{\linewidth}{@{}l Y l L{2.2cm}@{}}
+    \toprule
+    \textbf{ID} & \textbf{Historia} & \textbf{Rel.} \\
+    \midrule
+    HU-1 & Como estudiante, quiero observar cómo se refractan y reflejan los rayos sobre las superficies ópticas, para verificar la ley de Snell, la reflexión especular y la reflexión interna total. & R1  \\
+    HU-2 & Como usuario, quiero colocar y configurar lentes, espejos, diafragmas y fuentes sobre el banco virtual, para diseñar mi propio sistema óptico. & R2  \\
+    HU-3 & Como estudiante, quiero ver el diagrama de rayos 2D con rayos marginales y principales en tiempo real, para entender cómo se forma la imagen. & R2 \\
+    HU-4 & Como estudiante, quiero simular un microscopio compuesto de tres lentes con sus mediciones, para estudiar la formación de la imagen en un sistema compuesto y verificar sus mediciones. & R3  \\
+    HU-5 & Como usuario, quiero orbitar la cámara alrededor del banco y ver los viewports sincronizados, para inspeccionar el sistema desde cualquier ángulo. & R3  \\
+    HU-6 & Como estudiante, quiero ver la imagen formada en el sensor con un mapa de aberraciones, para comparar el modelo paraxial ideal con la óptica real. & R4\\
+    HU-7 & Como usuario, quiero exportar el diagrama y la imagen, y ver la explicación paso a paso, para entregar el producto y comprender su fundamento. & R4 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+
+\subsubsection{Historias de Usuario en Formato BDD}
+Cada historia se desglosa en uno o dos escenarios donde cada cláusula ocupa una línea: \textbf{Dado} (contexto inicial), \textbf{Cuando} (acción del usuario o del sistema) y \textbf{Entonces} (resultado verificable). Los valores provienen de las escenas y pruebas del repositorio:
+\begin{itemize}
+	\item \textbf{HU-1 (Refracción, reflexión y TIR):}
+	\begin{itemize}
+		\item \textbf{Dado} un rayo que incide a $30^\circ$ sobre la interfaz aire-vidrio ($n_1=1{,}0$, $n_2=1{,}5$)
+		\item \textbf{Cuando} el motor aplica la ley de Snell
+		\item \textbf{Entonces} el ángulo refractado es $\approx 19{,}47^\circ$ y se cumple $n_1 \sin\theta_1 = n_2 \sin\theta_2$
+		\item \textbf{Dado} un rayo que viaja de vidrio a aire con incidencia de $50^\circ$
+		\item \textbf{Cuando} se evalúa la refracción
+		\item \textbf{Entonces} se detecta reflexión interna total y la función devuelve \texttt{Vector3.ZERO}
+	\end{itemize}
+	\item \textbf{HU-2 (Configuración de escena):}
+	\begin{itemize}
+		\item \textbf{Dado} el preset «Lente delgada + objeto» ($f=120\text{ mm}$, $s=300\text{ mm}$) con imagen teórica de $200\text{ mm}$
+		\item \textbf{Cuando} el usuario mueve el deslizador «Distancia objeto (mm)»
+		\item \textbf{Entonces} \texttt{Main} recalcula el sistema y actualiza el panel
+		\item \textit{Limitación:} no permite arrastrar elementos con gizmos
+	\end{itemize}
+	\item \textbf{HU-3 (Diagrama 2D):}
+	\begin{itemize}
+		\item \textbf{Dado} el banco con los haces clásicos y una apertura de $30\text{ mm}$
+		\item \textbf{Cuando} se traza el diagrama
+		\item \textbf{Entonces} se generan los rayos \texttt{PRINCIPAL}, \texttt{MARGINAL} y \texttt{ORDINARIO} y el rayo principal pasa por el centro óptico
+		\item \textbf{Dado} un mundo de $[-100,100]\times[-50,50]\text{ mm}$ y un viewport de $800\times 400$ px
+		\item \textbf{Cuando} \texttt{WindowViewport} proyecta el mundo sobre la pantalla
+		\item \textbf{Entonces} la esquina inferior izquierda cae en $(0,400)$ y el escalado conserva el aspecto isotrópico
+	\end{itemize}
+	\item \textbf{HU-4 (Microscopio y mediciones):}
+	\begin{itemize}
+		\item \textbf{Dado} el preset «Microscopio compuesto (3 lentes)» con 6 elementos (3 de ellos lentes y un sensor)
+		\item \textbf{Cuando} se traza la escena
+		\item \textbf{Entonces} la imagen teórica (ABCD) y la trazada coinciden en $36{,}0\text{ mm}$ (diferencia $\le 1\text{ mm}$, error relativo $< 2\,\%$)
+		\item \textbf{Dado} el microscopio con sus tres lentes
+		\item \textbf{Cuando} se comparan las mediciones paraxial y trazada
+		\item \textbf{Entonces} la imagen es medible y el aumento lateral es finito ($-2{,}0\times$ en el preset)
+		\item \textit{Limitación:} la identidad $M_{\mathrm{total}} = M_{\mathrm{objetivo}} \times M_{\mathrm{ocular}}$ del criterio de aceptación no tiene prueba automatizada; la suite solo exige que la imagen sea medible (\texttt{probar\_microscopio\_converge}) y que ABCD y trazado coincidan (\texttt{probar\_matricial\_vs\_geometrico}, contrastado con la escena de lente delgada)
+	\end{itemize}
+	\item \textbf{HU-5 (Vista 3D y multi-viewport):}
+	\begin{itemize}
+		\item \textbf{Dado} el banco óptico visible en la vista 3D
+		\item \textbf{Cuando} el usuario arrastra con el botón izquierdo
+		\item \textbf{Entonces} la cámara orbita conservando el objetivo
+		\item \textbf{Cuando} el usuario gira la rueda
+		\item \textbf{Entonces} la distancia queda dentro de $[30, 5000]\text{ mm}$
+		\item \textbf{Dado} cualquier cambio de escena o de parámetro
+		\item \textbf{Cuando} se vuelve a trazar el sistema
+		\item \textbf{Entonces} \texttt{Visualizador3D}, \texttt{DiagramaRayos2D} y \texttt{PlanoFocal2D} se actualizan de forma sincronizada
+	\end{itemize}
+	\item \textbf{HU-6 (Sensor y mancha):}
+	\begin{itemize}
+		\item \textbf{Dado} un sensor de apertura $30\text{ mm}$ y resolución $64$
+		\item \textbf{Cuando} se traza la escena
+		\item \textbf{Entonces} la rejilla acumula la energía de los impactos en la imagen formada
+		\item \textbf{Dado} el preset «Lente gruesa + aberraciones» con alturas de campo $0$, $10$ y $20\text{ mm}$
+		\item \textbf{Cuando} se registran los impactos
+		\item \textbf{Entonces} cada altura produce un RMS finito mayor que $0$
+		\item \textit{Limitación:} \texttt{MapaAberraciones} no calcula dispersión de Cauchy ni falso color, y no está conectado al panel
+	\end{itemize}
+	\item \textbf{HU-7 (Exportación y explicación):}
+	\begin{itemize}
+		\item \textbf{Dado} el panel con la escena y sus mediciones cargadas
+		\item \textbf{Cuando} el usuario pulsa «Exportar JSON»
+		\item \textbf{Entonces} se escribe el archivo saneando \texttt{NAN} e \texttt{INF} a \texttt{null}
+		\item \textbf{Dado} el viewport 3D con la escena visible
+		\item \textbf{Cuando} el usuario pulsa «Exportar PNG»
+		\item \textbf{Entonces} se captura la textura del \texttt{SubViewport} en \texttt{user://vista\_optica.png}
+		\item \textbf{Dado} un sistema con imagen formada
+		\item \textbf{Cuando} el usuario consulta la explicación
+		\item \textbf{Entonces} el panel muestra al menos cuatro pasos e incluye la distancia objeto
+	\end{itemize}
+\end{itemize}
+
+
+\subsubsection{Requisitos Funcionales}
+{\singlespacing\small
+\begin{longtable}{@{}l L{4.7cm} l l L{5.1cm}@{}}
+  \caption{Requisitos funcionales y su evidencia en el código} \\
+  \toprule
+  \textbf{ID} & \textbf{Requisito funcional} & \textbf{HU} & \textbf{Rel.} & \textbf{Evidencia en código} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{ID} & \textbf{Requisito funcional} & \textbf{HU} & \textbf{Rel.} & \textbf{Evidencia en código} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  RF-01 & Cargar cuatro escenas predefinidas: lente delgada, microscopio, lente gruesa y espejo & HU-2, HU-4 & R2, R3 & \texttt{BancoOptico.escena\_lente\_delgada}, \texttt{escena\_microscopio}, \texttt{escena\_lente\_gruesa}, \texttt{escena\_espejo} \\
+  RF-02 & Trazar rayos con intersección esfera o plano, ley de Snell, reflexión y TIR & HU-1 & R1 & \texttt{Cuadrica.intersectar}, \texttt{OpticaMatematica}, \texttt{MotorTrazado.trazar\_rayo} \\
+  RF-03 & Clasificar rayos en PRINCIPAL, MARGINAL y ORDINARIO & HU-1, HU-3 & R1, R2 & \texttt{MotorTrazado.trazar\_haces\_clasicos} y constantes \texttt{CLASE\_*} \\
+  RF-04 & Recortar rayos fuera de la apertura o del orificio de un diafragma & HU-2 & R2 & \texttt{ElementoOptico.dentro\_de\_apertura}, \texttt{MotorTrazado.\_intersectar\_elemento} \\
+  RF-05 & Ajustar distancia objeto, altura, focal y apertura con deslizadores & HU-2 & R2 & \texttt{PanelControl.\_agregar\_deslizador}, \texttt{Main.\_parametro\_cambiado} \\
+  RF-06 & Dibujar el diagrama 2D con window-viewport, rejilla, eje, elementos y leyenda & HU-3 & R2 & \texttt{DiagramaRayos2D}, \texttt{WindowViewport.a\_pantalla}, \texttt{ajustar\_aspecto} \\
+  RF-07 & Dibujar el banco 3D con mesa, monturas, lentes, espejos, diafragmas, sensor y haces & HU-5 & R3 & \texttt{Visualizador3D.\allowbreak actualizar} y fábricas de mallas \\
+  RF-08 & Orbitar, hacer zoom y desplazar la cámara 3D & HU-5 & R3 & \texttt{CamaraOrbital.\_unhandled\_input}, \texttt{centrar\_en}, \texttt{vista\_*} \\
+  RF-09 & Calcular distancia imagen teórica, trazada, error relativo y aumento & HU-4 & R3 & \texttt{MedicionesOpticas.\allowbreak comparar\_imagen}, \texttt{aumento\_lateral}, \texttt{Main.\_actualizar} \\
+  RF-10 & Mostrar la explicación paso a paso del trazado & HU-7 & R4 & \texttt{MedicionesOpticas.\allowbreak explicacion}, \texttt{PanelControl.mostrar\_explicacion} \\
+  RF-11 & Acumular impactos en el sensor y dibujar diagrama de manchas con RMS y r90 & HU-6 & R4 & \texttt{SensorTensor.registrar}, \texttt{radio\_rms}, \texttt{radio\_contencion}, \texttt{PlanoFocal2D} \\
+  RF-12 & Mapear aberraciones por altura de campo y emitir resumen cualitativo & HU-6 & R4 & \texttt{MapaAberraciones.mapear}, \texttt{resumen} \\
+  RF-13 & Exportar la escena y las mediciones a JSON & HU-7 & R4 & \texttt{Exportador.serializar\_escena}, \texttt{exportar\_json} \\
+  RF-14 & Exportar la vista 3D a PNG & HU-7 & R4 & \texttt{Exportador.exportar\_captura}, \texttt{exportar\_png} \\
+  RF-15 & Comparar el modelo paraxial ideal con la lente gruesa real & HU-4 & R3 & Escenas 0 y 2, \texttt{\_aplicar\_lente\_delgada} y \texttt{\_aplicar\_lente\_gruesa} \\
+\end{longtable}
+}
+
+\subsubsection{Requisitos No Funcionales}
+\begin{table}[H]
+  \singlespacing\small
+  \caption{Requisitos no funcionales verificables}
+  \begin{tabularx}{\linewidth}{@{}l L{3.1cm} Y L{4.5cm}@{}}
+    \toprule
+    \textbf{ID} & \textbf{Requisito} & \textbf{Criterio verificable} & \textbf{Evidencia} \\
+    \midrule
+    RNF-01 & Unidades y convención espacial coherentes & Milímetros, nanómetros para $\lambda$, radianes; eje óptico $+X$; luz hacia $+X$ & Guía del proyecto, documentación de arquitectura, \texttt{scripts/core} \\
+    RNF-02 & Precisión y tolerancias explícitas & \texttt{float} de 64 bits; \texttt{Vector3} de 32 bits en compilación estándar; tolerancia $10^{-6}$ & \texttt{MotorTrazado}, \texttt{MapaAberraciones}, pruebas de intersección \\
+    RNF-03 & Lógica testeable sin interfaz & \texttt{core}, \texttt{optics} y \texttt{analysis} no importan \texttt{ui}; suite \textit{headless} & Estructura de carpetas; \texttt{tests/ejecutar\_pruebas.gd} \\
+    RNF-04 & Estabilidad numérica & Sin \texttt{NaN} en incidencias casi tangenciales; TIR y \textit{fallback} & \texttt{test\_snell\_y\_reflexion}, \texttt{test\_intersecciones}, \texttt{test\_motor\_trazado} \\
+    RNF-05 & Independencia externa & Sin plugins ni bibliotecas de terceros; Godot 4.3+ (perfil \texttt{4.3} declarado en \texttt{project.godot}; verificado con 4.7.2) & \texttt{project.godot}, guía del proyecto \\
+    RNF-06 & Interfaz en español & Etiquetas, botones y mensajes en español & \texttt{panel\_control.gd}, \texttt{main.gd} \\
+    RNF-07 & Exportación JSON válida & \texttt{NAN} e \texttt{INF} se convierten en \texttt{null}; JSON reparseable & \texttt{Exportador.\_sanear}, \texttt{test\_exportador} \\
+    RNF-08 & Recálculo interactivo & Cada cambio de escena o parámetro vuelve a trazar y actualizar vistas & \texttt{Main.\_parametro\_cambiado}, \texttt{Main.\_actualizar} \\
+    RNF-09 & Límite WIP & Máximo 2 tarjetas por persona, 4 en total & Metodología Kanban del proyecto \\
+    RNF-10 & Reproducibilidad & Un comando, código de salida 0 o 1, 12 suites y 241 comprobaciones & \texttt{tests/ejecutar\_pruebas.gd} \\
+    RNF-11 & Ventana y render & $1600\times 900$ px, redimensionable, Forward Plus & \texttt{project.godot} \\
+    RNF-12 & Portabilidad & Binario estándar de Godot, sin instalación ni \texttt{sudo} (probado en Linux) & Guía del proyecto; sin pruebas automatizadas en otros SO \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+\clearpage
+\subsubsection{Backlog}
+El backlog tiene 24 tareas agrupadas en cuatro sprints con prioridad MoSCoW (\textit{Must}, \textit{Should}, \textit{Could}). La columna \textit{Estado real} distingue lo que el código vigente implementa de lo que el planeamiento original describía.
+
+{\singlespacing\small
+\begin{longtable}{@{}l L{4.5cm} l r l l L{4.2cm}@{}}
+  \caption{Backlog priorizado del proyecto (24 tareas)} \\
+  \toprule
+  \textbf{ID} & \textbf{Tarea} & \textbf{Rol} & \textbf{H} & \textbf{Prio.} & \textbf{Sp.} & \textbf{Estado real} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{ID} & \textbf{Tarea} & \textbf{Rol} & \textbf{H} & \textbf{Prio.} & \textbf{Sp.} & \textbf{Estado real} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  T1.1 & Repositorio Git, proyecto Godot 4 y tablero GitHub Projects & Ambos & 1 & Must & S1 & Hecho en repo; tablero externo en GitHub Projects \\
+  T1.2 & Tipos base: \texttt{RayoOptico}, \texttt{Cuadrica} y utilidades matemáticas & Motor & 2 & Must & S1 & Hecho con variante: esfera y plano, sin cuádrica general 4$\times$4 \\
+  T1.3 & Intersecciones rayo-esfera, rayo-plano y pruebas & Motor & 3 & Must & S1 & Hecho \\
+  T1.4 & Reflexión especular, Snell vectorial, ángulo crítico, TIR y umbral & Motor & 3 & Must & S1 & Hecho \\
+  T1.5 & Visualización de haces en 3D con escena de prueba & UI & 2 & Must & S1 & Hecho \\
+  T1.6 & Orientación de superficies con cuaterniones y slerp & Motor & 1,5 & Should & S1 & Parcial: \texttt{Quaternion} para cilindros de rayos; sin slerp \\
+  T2.1 & Elementos 3D con monturas y gizmos & Motor & 4 & Must & S2 & Parcial: mallas y monturas; sin gizmos ni colocación libre \\
+  T2.2 & UI en español: selección, posición y edición de parámetros & UI & 4 & Must & S2 & Hecho con variante: escenas y deslizadores; sin alta/baja \\
+  T2.3 & Recorte por diafragmas y apertura; clipping y culling & Motor & 2 & Must & S2 & Hecho \\
+  T2.4 & Diagrama 2D con window-viewport, rayos marginales y principales & UI & 5 & Must & S2 & Hecho \\
+  T2.5 & Preset «lente delgada + objeto» & UI & 2 & Must & S2 & Hecho \\
+  T2.6 & Zoom sincronizado entre viewports & UI & 1,5 & Could & S2 & No implementado: cada vista tiene su propia escala \\
+  T3.1 & Preset microscopio compuesto de 3 lentes & Ambos & 3 & Must & S3 & Hecho \\
+  T3.2 & Mediciones: imagen, aumento, focal efectiva, ABCD vs trazado & Motor & 4 & Must & S3 & Hecho \\
+  T3.3 & Modos «paraxial ideal» y «real» & Motor & 3 & Must & S3 & Parcial: comparación vía escenas 0 y 2; sin conmutador en caliente \\
+  T3.4 & Órbita de cámara sin gimbal lock & UI & 3 & Must & S3 & Hecho con variante: \texttt{yaw}, \texttt{pitch} y \texttt{look\_at} \\
+  T3.5 & Multi-viewport sincronizado: 2D, 3D y plano focal & UI & 3 & Must & S3 & Hecho \\
+  T3.6 & Interpolar orientaciones de elementos con slerp & Motor & 1 & Could & S3 & No implementado \\
+  T4.1 & Sensor virtual H$\times$W y proyección perspectiva & Motor/UI & 4 & Must & S4 & Hecho con variante: rejilla 64$\times$64 y spot diagram \\
+  T4.2 & Mapa de aberraciones: esférica, cromática y coma en falso color & Motor & 4 & Must & S4 & Parcial: clasificación cualitativa; sin Cauchy ni falso color \\
+  T4.3 & Exportación PNG del diagrama y del sensor, y JSON con mediciones & UI & 2 & Must & S4 & Hecho con variante: JSON de escena y PNG de vista 3D \\
+  T4.4 & Panel de explicación paso a paso en español & Ambos & 3 & Must & S4 & Hecho \\
+  T4.5 & QA final, evidencias y cierre del tablero & Ambos & 2 & Must & S4 & Hecho en suite; tablero externo en GitHub Projects \\
+  T4.6 & Deslizador de apertura para observar aberraciones & UI & 2 & Could & S4 & Hecho: deslizador «Apertura (mm)» de 5 a 60 mm \\
+\end{longtable}
+}
+
+
+
+
+% ===========================================================================
+
+
+% ===========================================================================
+\clearpage
+\subsection{Vista Estática}
+% ===========================================================================
+
+\subsubsection{Arquitectura y Reglas de Dependencia}
+La dependencia es estrictamente unidireccional: \texttt{core} no depende de nadie; \texttt{optics} depende de \texttt{core}; \texttt{analysis} depende de \texttt{core} y \texttt{optics}; \texttt{ui} depende de todos y ninguno depende de \texttt{ui}. No se usan \texttt{class\_name} globales sino \texttt{preload("res://...")} explícitos para que la suite \textit{headless} no dependa de la caché del editor. Los planos se crean siempre con \texttt{Cuadrica.crear\_plano()} porque la cuádrica plana es degenerada y requiere guardar \texttt{normal\_explicita}.
+
+\begin{table}[H]
+  \singlespacing\small
+  \caption{Paquetes, archivos y dependencias permitidas}
+  \begin{tabularx}{\linewidth}{@{}l L{4.1cm} Y L{2.8cm}@{}}
+    \toprule
+    \textbf{Paquete} & \textbf{Archivos} & \textbf{Responsabilidad} & \textbf{Dependencias} \\
+    \midrule
+    \texttt{scripts/core} & \texttt{rayo\_optico.gd}, \texttt{cuadrica.gd}, \texttt{optica\_matematica.gd}, \texttt{window\_viewport.gd} & Matemática pura: rayo, intersección, Snell, reflexión, TIR, lente delgada, window-viewport & Ninguna \\
+    \texttt{scripts/optics} & \texttt{elemento\_optico.gd}, \texttt{superficie\_optica.gd}, \texttt{motor\_trazado.gd}, \texttt{segmento\_trazado.gd}, \texttt{matriz\_abcd.gd}, \texttt{banco\_optico.gd} & Modelo de elementos, trazado, segmentos, matriz ABCD y escenas & \texttt{core} \\
+    \texttt{scripts/analysis} & \texttt{sensor\_tensor.gd}, \texttt{mapa\_aberraciones.gd}, \texttt{mediciones\_opticas.gd}, \texttt{exportador.gd} & Sensor, aberraciones, mediciones y exportación & \texttt{core}, \texttt{optics} \\
+    \texttt{scripts/ui} & \texttt{main.gd}, \texttt{panel\_control.gd}, \texttt{visualizador\_3d.gd}, \texttt{camara\_orbital.gd}, \texttt{diagrama\_rayos\_2d.gd}, \texttt{plano\_focal\_2d.gd} & Orquestación, paneles, dibujo 2D, vista 3D y cámara & \texttt{core}, \texttt{optics}, \texttt{analysis} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+\clearpage
+\subsubsection{Inventario de Clases}
+{\singlespacing\small
+\begin{longtable}{@{}l L{4.6cm} L{6.6cm}@{}}
+  \caption{Inventario de clases del sistema} \\
+  \toprule
+  \textbf{Clase} & \textbf{Responsabilidad principal} & \textbf{Métodos o datos representativos} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Clase} & \textbf{Responsabilidad principal} & \textbf{Métodos o datos representativos} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \texttt{RayoOptico} & Rayo con origen, dirección e intensidad & \texttt{punto\_en}, \texttt{pendiente}, \texttt{altura\_radial}, \texttt{trasladar\_a}, \texttt{clonar}, \texttt{es\_valido} \\
+  \texttt{Cuadrica} & Intersección rayo-esfera y rayo-plano & \texttt{crear\_esfera}, \texttt{crear\_plano}, \texttt{intersectar}, \texttt{normal\_en}, \texttt{es\_entrada}, \texttt{normal\_contra\_rayo} \\
+  \texttt{OpticaMatematica} & Snell, reflexión, TIR, lente delgada y aumentos & \texttt{reflexionar}, \texttt{refractar}, \texttt{hay\_tir}, \texttt{angulo\_critico}, \texttt{snell\_angulo}, \texttt{distancia\_imagen}, \texttt{aumento\_lateral} \\
+  \texttt{WindowViewport} & Transformación mundo mm a px & \texttt{a\_pantalla}, \texttt{a\_mundo}, \texttt{escala}, \texttt{ajustar\_aspecto} \\
+  \texttt{ElementoOptico} & Lente delgada/gruesa, espejo, diafragma, sensor y objeto & \texttt{lente\_delgada}, \texttt{lente\_gruesa}, \texttt{espejo}, \texttt{diafragma}, \texttt{sensor}, \texttt{objeto}, \texttt{aplicar}, \texttt{focal\_efectiva} \\
+  \texttt{SuperficieOptica} & Cara individual de una lente gruesa & \texttt{crear\_esfera}, \texttt{crear\_plano}, \texttt{normal\_en}, \texttt{intersectar} \\
+  \texttt{MotorTrazado} & Propaga rayos y clasifica haces & \texttt{trazar\_rayo}, \texttt{trazar\_abanico}, \texttt{trazar\_haces\_clasicos}, \texttt{cruce\_eje} \\
+  \texttt{SegmentoTrazado} & Tramo recto entre interacciones & \texttt{crear}, \texttt{longitud}, \texttt{direccion}, \texttt{punto\_medio} \\
+  \texttt{MatrizABCD} & Óptica paraxial matricial & \texttt{identidad}, \texttt{traslacion}, \texttt{lente}, \texttt{interfaz}, \texttt{superficie\_esferica}, \texttt{multiplicar}, \texttt{aplicar}, \texttt{distancia\_imagen\_para} \\
+  \texttt{BancoOptico} & Colección ordenada y escenas predefinidas & \texttt{escena\_lente\_delgada}, \texttt{escena\_microscopio}, \texttt{escena\_lente\_gruesa}, \texttt{escena\_espejo}, \texttt{matriz\_sistema} \\
+  \texttt{SensorTensor} & Rejilla de irradiancia y manchas & \texttt{registrar}, \texttt{centroide}, \texttt{radio\_rms}, \texttt{radio\_contencion}, \texttt{mapa\_intensidades} \\
+  \texttt{MapaAberraciones} & Mapeo por altura de campo y resumen & \texttt{mapear}, \texttt{resumen} \\
+  \texttt{MedicionesOpticas} & Comparación ABCD vs trazado y explicación & \texttt{trazar\_desde\_objeto}, \texttt{comparar\_imagen}, \texttt{aumento\_lateral}, \texttt{explicacion} \\
+  \texttt{Exportador} & Serialización JSON y captura PNG & \texttt{serializar\_escena}, \texttt{exportar\_json}, \texttt{exportar\_png}, \texttt{exportar\_captura}, \texttt{serializar\_aberraciones} \\
+  \texttt{Main} & Orquesta app y conecta señales & \texttt{\_construir\_ui}, \texttt{\_cargar\_escena}, \texttt{\_parametro\_cambiado}, \texttt{\_actualizar}, \texttt{\_exportar\_json}, \texttt{\_exportar\_png} \\
+  \texttt{PanelControl} & Selector, deslizadores, mediciones y botones & \texttt{escena\_cambiada}, \texttt{parametro\_cambiado}, \texttt{exportar\_*\_solicitado}, \texttt{mostrar\_mediciones} \\
+  \texttt{Visualizador3D} & Mesa, monturas, elementos y haces 3D & \texttt{actualizar}, \texttt{\_crear\_elemento}, \texttt{\_crear\_rayo} \\
+  \texttt{CamaraOrbital} & Órbita, zoom y paneo de cámara & \texttt{\_unhandled\_input}, \texttt{centrar\_en}, \texttt{vista\_lateral}, \texttt{vista\_3\_4}, \texttt{vista\_frontal} \\
+  \texttt{DiagramaRayos2D} & Diagrama 2D con window-viewport & \texttt{actualizar}, \texttt{\_draw}, \texttt{\_dibujar\_elementos}, \texttt{\_dibujar\_rayos}, \texttt{\_dibujar\_leyenda} \\
+  \texttt{PlanoFocal2D} & Diagrama de manchas y círculos RMS/r90 & \texttt{actualizar}, \texttt{\_draw} \\
+\end{longtable}
+}
+
+\subsubsection{Diagramas de Clases}
+El diagrama de clases se divide en dos vistas complementarias para preservar su legibilidad: el dominio óptico (\texttt{core} y \texttt{optics}) y la capa de análisis y presentación (\texttt{analysis} y \texttt{ui}). Ambos se presentan en hojas apaisadas completas en las dos páginas siguientes.
+
+\begin{landscape}
+\thispagestyle{empty}
+\noindent\vbox to \textheight{%
+  \vfill
+  \centering
+  \captionof{figure}{Diagrama de clases del dominio (\texttt{core} y \texttt{optics})}
+  \includegraphics[width=\linewidth,height=\dimexpr\textheight-2.5cm\relax,keepaspectratio]{diagramas/clases_dominio.png}
+  \apanota{Fuente: \texttt{diagramas/clases\_dominio.puml}.}
+  \par
+  \vfill}
+\end{landscape}
+
+\begin{landscape}
+\thispagestyle{empty}
+\noindent\vbox to \textheight{%
+  \vfill
+  \centering
+  \captionof{figure}{Diagrama de clases de la aplicación (\texttt{analysis} y \texttt{ui})}
+  \hbox to \linewidth{\hss\includegraphics[width=26.5cm]{diagramas/clases_aplicacion.png}\hss}
+  \apanota{Fuente: \texttt{diagramas/clases\_aplicacion.puml}.}
+  \par
+  \vfill}
+\end{landscape}
+
+% ===========================================================================
+\subsection{Vista Dinámica}
+% ===========================================================================
+
+\subsubsection{Flujo de Actualización}
+El flujo es síncrono en el hilo principal de Godot. Cuando el usuario cambia de escena o mueve un deslizador, \texttt{PanelControl} emite una señal; \texttt{Main} reconstruye o modifica el \texttt{BancoOptico} y llama a \texttt{MedicionesOpticas.trazar\_desde\_objeto}. \texttt{MotorTrazado} propaga los tres haces clásicos por los elementos ordenados por \texttt{posicion\_x}, llamando a \texttt{ElementoOptico.aplicar}. Los segmentos resultantes alimentan a \texttt{Visualizador3D} y \texttt{DiagramaRayos2D}; además, cuando la escena tiene sensor y lente, \texttt{Main} traza 15 rayos sobre el sensor, acumula impactos en \texttt{SensorTensor}, actualiza \texttt{PlanoFocal2D} y escribe mediciones y explicación en \texttt{PanelControl}.
+
+\subsubsection{Diagrama de Comunicación}
+El diagrama de comunicación se presenta en la página apaisada siguiente para facilitar la lectura de los 18 mensajes numerados.
+
+\begin{landscape}
+\thispagestyle{empty}
+\noindent\vbox to \textheight{%
+  \vfill
+  \centering
+  \captionof{figure}{Diagrama de comunicación del sistema}
+  \hbox to \linewidth{\hss\includegraphics[width=26.5cm]{diagramas/comunicacion.png}\hss}
+  \apanota{Fuente: \texttt{diagramas/comunicacion.puml}.}
+  \par
+  \vfill}
+\end{landscape}
+
+\subsubsection{Lectura del Diagrama de Comunicación}
+\begin{table}[H]
+  \singlespacing\small
+  \caption{Secuencia de mensajes del diagrama de comunicación}
+  \begin{tabularx}{\linewidth}{@{}r Y l l@{}}
+    \toprule
+    \textbf{N.º} & \textbf{Mensaje} & \textbf{Origen} & \textbf{Destino} \\
+    \midrule
+    1 & Selecciona escena o ajusta parámetro & Usuario & PanelControl \\
+    2 & Emite señal & PanelControl & Main \\
+    3 & Construye o actualiza el banco & Main & BancoOptico \\
+    4 & trazar\_desde\_objeto & Main & MedicionesOpticas \\
+    5 & trazar\_rayo & MedicionesOpticas & MotorTrazado \\
+    6 & aplicar & MotorTrazado & ElementoOptico \\
+    7 & refractar o reflexionar & ElementoOptico & OpticaMatematica \\
+    8 & actualizar & Main & Visualizador3D \\
+    9 & actualizar & Main & DiagramaRayos2D \\
+    10 & registrar & Main & SensorTensor \\
+    11 & actualizar & Main & PlanoFocal2D \\
+    12 & mostrar\_mediciones y mostrar\_explicacion & Main & PanelControl \\
+    13 & Pulsa Exportar JSON & Usuario & PanelControl \\
+    14 & Emite exportar\_json\_solicitado & PanelControl & Main \\
+    15 & exportar\_json & Main & Exportador \\
+    16 & Pulsa Exportar PNG & Usuario & PanelControl \\
+    17 & Emite exportar\_png\_solicitado & PanelControl & Main \\
+    18 & exportar\_captura & Main & Exportador \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsubsection{Condiciones de Borde del Flujo}
+\begin{enumerate}
+  \item Sin lentes en el banco, \texttt{MedicionesOpticas.\allowbreak explicacion} devuelve una única línea y no hay imagen teórica (\texttt{probar\_escena\_sin\_lentes}).
+  \item Fuera de la apertura, \texttt{MotorTrazado} corta el camino sin invocar a \texttt{aplicar} (\texttt{probar\_bloqueo\_por\_apertura}).
+  \item Ante reflexión total interna, \texttt{ElementoOptico} devuelve \texttt{null} y el trazado termina; \texttt{probar\_tir} verifica la física del TIR sobre \texttt{OpticaMatematica} y el retorno \texttt{null} de \texttt{\_aplicar\_lente\_gruesa} queda en el código, sin prueba propia.
+  \item Sin impactos, \texttt{SensorTensor} devuelve centroide, RMS y r90 iguales a cero (\texttt{probar\_radio\_rms\_cero}, \texttt{probar\_reinicio}).
+  \item En la escena «Espejo cóncavo» (\texttt{escena\_espejo}), no hay elemento \texttt{SENSOR}, por lo que \texttt{Main.\_actualizar} no reescribe \texttt{PlanoFocal2D} y la vista de manchas conserva el estado de la escena previa.
+\end{enumerate}
+
+% ===========================================================================
+\subsection{Controles de la Interfaz}
+% ===========================================================================
+
+\subsubsection{Distribución de la Ventana}
+La ventana mide $1600\times 900$ px y es redimensionable (\texttt{project.godot}; la interfaz se construye en código desde \texttt{main.gd}). La columna izquierda se divide verticalmente: arriba la vista 3D (\texttt{SubViewportContainer} con \texttt{SubViewport} propio, \texttt{own\_world\_3d = true} y MSAA 4x) y abajo el diagrama 2D junto al plano focal. La columna derecha es \texttt{PanelControl} (ancho mínimo $320$ px con \texttt{ScrollContainer}).
+
+\subsubsection{Tabla de Controles}
+{\singlespacing\small
+\begin{longtable}{@{}L{2.5cm} L{2.8cm} L{2.2cm} L{3.0cm} L{4.1cm}@{}}
+  \caption{Controles de la interfaz de usuario} \\
+  \toprule
+  \textbf{Control} & \textbf{Tipo} & \textbf{Ubicación} & \textbf{Valores / rango} & \textbf{Efecto observable} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Control} & \textbf{Tipo} & \textbf{Ubicación} & \textbf{Valores / rango} & \textbf{Efecto observable} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  Selector de escena & \texttt{OptionButton} & Panel derecho, Escena & 4 escenas predefinidas & Carga el banco, fija deslizadores y actualiza las tres vistas \\
+  Distancia objeto (mm) & \texttt{HSlider} & Panel derecho, Parámetros & 50 a 800, paso 1, ini. 300 & Recalcula posición del objeto y la imagen \\
+  Altura objeto (mm) & \texttt{HSlider} & Panel derecho, Parámetros & 1 a 40, paso 1, ini. 15 & Cambia altura del objeto y trazado de haces \\
+  Foco de la lente (mm) & \texttt{HSlider} & Panel derecho, Parámetros & 30 a 400, paso 1, ini. 120 & Cambia la focal de la primera lente delgada \\
+  Apertura (mm) & \texttt{HSlider} & Panel derecho, Parámetros & 5 a 60, paso 1, ini. 30 & Cambia el radio de apertura de las lentes \\
+  Exportar JSON & \texttt{Button} & Panel derecho, inferior & Pulsación & Escribe \texttt{user://escena\_optica.json} y muestra la ruta \\
+  Exportar PNG & \texttt{Button} & Panel derecho, inferior & Pulsación & Escribe \texttt{user://vista\_optica.png} del \texttt{SubViewport} 3D \\
+  Mediciones & \texttt{RichTextLabel} & Panel derecho, Mediciones & Solo lectura & Muestra escena, $s$, $f$, imagen teórica, trazada y error \\
+  Explicación paso a paso & \texttt{RichTextLabel} & Panel derecho, Explicación & Solo lectura & Muestra pasos del trazado con fórmulas y valores \\
+  Vista 3D & \texttt{SubViewport} & Columna izq., arriba & Arrastrar, rueda, clic der. & Orbita, zoom o paneo sin modificar el banco \\
+  Diagrama de rayos 2D & \texttt{Control} & Columna izq., abajo izq. & Solo lectura & Dibuja rejilla, eje, elementos, rayos y leyenda \\
+  Plano focal & \texttt{Control} & Columna izq., abajo der. & Solo lectura & Dibuja mancha, círculo RMS, r90 y métricas \\
+\end{longtable}
+}
+
+\subsubsection{Controles de la Vista 3D}
+\begin{table}[H]
+  \singlespacing\small
+  \caption{Gestos y métodos de la cámara orbital}
+  \begin{tabularx}{\linewidth}{@{}l L{3.4cm} Y L{3.2cm}@{}}
+    \toprule
+    \textbf{Gesto} & \textbf{Entrada} & \textbf{Efecto} & \textbf{Límite} \\
+    \midrule
+    Orbitar & Arrastrar botón izquierdo & Cambia \texttt{\_yaw} y \texttt{\_pitch} & \texttt{\_pitch} en $[-1.5, 1.5]$ rad \\
+    Zoom & Rueda arriba/abajo & Multiplica distancia por $0.9$ o $1.1$ & Distancia en $[30, 5000]$ mm \\
+    Desplazar & Arrastrar botón derecho & Mueve el objetivo en el plano de la vista & Sin límite explícito \\
+    Vistas predefinidas & \texttt{centrar\_en}, \texttt{vista\_lateral}, \texttt{vista\_3\_4}, \texttt{vista\_frontal} & Fija objetivo o ángulos predefinidos & Sin botones visibles en la UI actual \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsubsection{Controles Ausentes y Rutas de Exportación}
+La versión Godot no incluye gizmos de arrastre, botones para añadir o eliminar elementos, atajos de teclado ni mapa de acciones en \texttt{project.godot}, botón de reinicio, conmutador en caliente paraxial/real, panel de aberraciones en falso color ni exportación PNG independiente del diagrama 2D o del sensor.
+
+El JSON se guarda en \texttt{user://escena\_optica.json} y el PNG en \texttt{user://vista\_optica.png} (traducidos con \texttt{ProjectSettings.globalize\_path}). Al exportar, \texttt{main.gd} muestra el mensaje de éxito en verde dentro del \texttt{RichTextLabel} de \textit{Mediciones} (sobrescribiendo temporalmente los valores numéricos hasta el siguiente cambio de parámetro o escena). En la suite de pruebas se utilizan \texttt{/tmp/opencode/prueba\_escena.json} y \texttt{/tmp/opencode/prueba\_vista.png}.
+
+% ===========================================================================
+\clearpage
+\section{Gestión del Proyecto}
+% ===========================================================================
+
+\subsection{Tablero y Definición de Terminado}
+El proyecto se gestiona en GitHub Projects como «Laboratorio Óptica — Kanban» (Anderson, 2010), con cinco columnas (\textit{Backlog}, \textit{Por hacer}, \textit{En curso}, \textit{En prueba}, \textit{Hecho}) y etiquetas por sprint (\texttt{S1}--\texttt{S4}), historia (\texttt{HU-1}--\texttt{HU-7}), rol (\texttt{Motor}, \texttt{UI}, \texttt{Ambos}) y prioridad (\texttt{Must}, \texttt{Should}, \texttt{Could}). Las reglas de entrada, salida y límite WIP de cada columna se describen en la subsección \textit{Flujo de Trabajo}.
+
+Una tarjeta se considera terminada cuando cumple la Definición de Terminado (registrada en la metodología del proyecto):
+
+\begin{itemize}
+  \item compila sin errores ni advertencias nuevas;
+  \item está probada en la aplicación, con el caso de prueba descrito en la tarjeta;
+  \item tiene evidencia adjunta (captura de pantalla o video corto);
+  \item el código está en la rama \texttt{main}, con el commit referenciado en la tarjeta;
+  \item la validación cruzada fue hecha por el otro integrante (columna \textit{En prueba});
+  \item la documentación afectada (guía del proyecto y arquitectura técnica) quedó actualizada si aplica.
+\end{itemize}
+
+Como ejemplo, la tarjeta \textbf{T3.1} («Preset microscopio compuesto de 3 lentes», \texttt{HU-4}, \texttt{S3}, \texttt{Ambos}, $3\text{ h}$, \texttt{Must}) verifica que \texttt{BancoOptico.escena\_microscopio} tenga 6 elementos, 3 de ellos lentes, y un sensor con imagen medible, respaldado por \texttt{probar\_escena\_microscopio} y \texttt{probar\_microscopio\_converge}.
+
+\subsection{Plan de Releases y Resultados}
+El plan original contemplaba cuatro sprints; el avance real se resume por cierre de hito. La tabla única consolida el resumen de releases y las métricas por release.
+
+\begin{table}[H]
+  \singlespacing\small
+  \caption{Plan de releases y métricas (año 2026)}
+  \begin{tabularx}{\linewidth}{@{}Y l r r r@{}}
+    \toprule
+    \textbf{Release} & \textbf{Cierre} & \textbf{Tareas} & \textbf{Horas} & \textbf{Pruebas} \\
+    \midrule
+    Esqueleto inicial & 11-29 13:20 & $-$ & $-$ & Sin suite \\
+    R1. Sprint 1 & 11-29 17:24 & 6 (6) & 12,5 & 41 \\
+    R2. Sprint 2 & 11-29 17:58 & 6 (12) & 18,5 & 54 \\
+    R3. Sprint 3 & 11-29 19:11 & 6 (18) & 17,0 & 91 \\
+    R4. Sprint 4 & 11-29 19:52 & 6 (24) & 17,0 & 111 \\
+    R5. Godot 4 & 12-01 11:45 & 0 (24) & 0 & 241 \\
+    \midrule
+    \textbf{Total} & 12-01 11:45 & \textbf{24} & \textbf{65,0} & \textbf{241} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+En la columna \textit{Tareas} se indica el cierre del hito y, entre paréntesis, el acumulado sobre las 24 del backlog. Las cifras de pruebas de R1--R4 provienen de una suite previa, ya sustituida por la suite \textit{headless} vigente de R5 (12 suites, 241 comprobaciones: 235 en el cierre del hito y 6 de regresión añadidas al corregir la medición por trazado); por eso no se suman.
+
+Entregable por release:
+
+\begin{itemize}
+  \item \textbf{R1 · Núcleo matemático y motor de trazado.} Construye \texttt{RayoOptico}, \texttt{Cuadrica}, \texttt{OpticaMatematica} y \texttt{MotorTrazado}; verifica refracción a $30^\circ$ ($\approx 19{,}47^\circ$), TIR a $50^\circ$ de vidrio a aire, convergencia de lente delgada de $100\text{ mm}$ y clasificación de rayos en \texttt{PRINCIPAL}, \texttt{MARGINAL} y \texttt{ORDINARIO}. Suites: \texttt{test\_nucleo\_matematico}, \texttt{test\_snell\_y\_reflexion} y \texttt{test\_intersecciones}.
+  \item \textbf{R2 · Banco óptico y diagrama 2D.} Implementa \texttt{BancoOptico} con cuatro escenas, recorte por apertura y diafragma, y \texttt{DiagramaRayos2D} con \texttt{WindowViewport} (inversión de $Y$ y aspecto isotrópico). Suites: \texttt{test\_window\_viewport}, \texttt{test\_motor\_trazado} y \texttt{test\_banco\_optico}.
+  \item \textbf{R3 · Microscopio, mediciones y vista 3D.} Resuelve el microscopio de 3 lentes (6 elementos), compara la imagen teórica ABCD con el trazado (diferencia $\le 1\text{ mm}$, error $< 2\,\%$), calcula aumento lateral ($\approx -0{,}667$ para $s=300\text{ mm}$, $f=120\text{ mm}$) e implementa \texttt{Visualizador3D} y \texttt{CamaraOrbital}. Suites: \texttt{test\_matriz\_abcd}, \texttt{test\_banco\_optico} y \texttt{test\_escena\_ui}.
+  \item \textbf{R4 · Sensor, aberraciones, exportación y explicación.} Implementa \texttt{SensorTensor} (centroide, RMS, r90), \texttt{MapaAberraciones} (clasificación cualitativa), \texttt{Exportador} (JSON saneado y PNG) y la explicación paso a paso en \texttt{MedicionesOpticas}. Suites: \texttt{test\_sensor}, \texttt{test\_aberraciones} y \texttt{test\_exportador}.
+  \item \textbf{R5 · Funcionalidad completa en Godot 4.} Integra \texttt{core}, \texttt{optics} y \texttt{analysis} en la aplicación y la verifica con la suite \textit{headless} propia (12 suites, 0 fallas, 241 comprobaciones).
+\end{itemize}
+
+Planificado frente a logrado: de las 24 tareas del backlog, 13 cerraron \textit{Hecho}, 5 \textit{Hecho con variante}, 4 \textit{Parcial} y 2 \textit{No implementado}. Tres tareas \textit{Must} cerraron con alcance parcial respecto al plan original: \textbf{T2.1} (sin gizmos), \textbf{T3.3} (sin conmutador en caliente) y \textbf{T4.2} (sin dispersión cromática de Cauchy ni falso color).
+
+\begin{samepage}
+Evidencia de la verificación vigente, obtenida con \texttt{godot {-}{-}headless {-}{-}path . -s tests/ejecutar\_pruebas.gd}:
+
+{\footnotesize
+\begin{verbatim}
+Godot Engine v4.7.2.stable.fedora.ed1daf0bf - https://godotengine.org
+
+========================================================
+  Laboratorio de Óptica · suite de pruebas headless
+========================================================
+  [OK] test_nucleo_matematico.gd        14 comprobaciones
+  [OK] test_snell_y_reflexion.gd        14 comprobaciones
+  [OK] test_intersecciones.gd           13 comprobaciones
+  [OK] test_lente_delgada.gd            28 comprobaciones
+  [OK] test_matriz_abcd.gd              21 comprobaciones
+  [OK] test_motor_trazado.gd            18 comprobaciones
+  [OK] test_window_viewport.gd          12 comprobaciones
+  [OK] test_banco_optico.gd             33 comprobaciones
+  [OK] test_sensor.gd                   13 comprobaciones
+  [OK] test_aberraciones.gd             28 comprobaciones
+ERROR: No se pudo escribir: /ruta/que/no/existe/x/y/z.json
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] exportar_json (res://scripts/analysis/exportador.gd:35)
+       [1] probar_exportar_ruta_invalida (res://tests/test_exportador.gd:57)
+       [2] ejecutar (res://tests/prueba_base.gd:54)
+       [3] _ejecutar_suite (res://tests/ejecutar_pruebas.gd:52)
+       [4] _process (res://tests/ejecutar_pruebas.gd:31)
+  [OK] test_exportador.gd               20 comprobaciones
+  [OK] test_escena_ui.gd                27 comprobaciones
+--------------------------------------------------------
+  Pruebas: 12 ok, 0 fallidas · Comprobaciones: 241
+  [OK] TODAS LAS PRUEBAS PASARON
+--------------------------------------------------------
+\end{verbatim}
+}
+
+El mensaje \texttt{ERROR} del listado corresponde al caso negativo de \texttt{test\_exportador} (ruta de archivo inexistente) y es esperado. El listado transcribe como \texttt{[OK]} y guiones los símbolos de confirmación y las líneas de caja del runner por compatibilidad con la codificación del PDF; la primera línea identifica la versión de Godot de la máquina de verificación (4.7.2) y cambia según el equipo.
+\end{samepage}
+
+Como limitación declarada de medición, el repositorio no registra \textit{cycle time} por tarjeta, WIP diario real, tiempo de espera en \textit{En prueba}, cobertura de líneas, densidad de defectos ni latencia por fotograma, y no existe histórico diario de columnas versionado: el acumulado se reconstruye por cierre de release. Se registran \textit{lead time} (46 h 25 min entre el primer y el último hito) y \textit{throughput} (24 tareas cerradas en el periodo), pero como el WIP real por tarjeta no se midió, no se reporta el cálculo de la Ley de Little.
+
+\subsection{Riesgos e Impedimentos}
+La propuesta registró seis riesgos con su mitigación; la tabla los reproduce tal como quedaron registrados en la metodología del proyecto:
+
+\begin{table}[H]
+  \singlespacing\small
+  \caption{Riesgos identificados y mitigaciones registradas}
+  \begin{tabularx}{\linewidth}{@{}Y Y@{}}
+    \toprule
+    \textbf{Riesgo} & \textbf{Mitigación} \\
+    \midrule
+    Inestabilidad numérica en refracciones casi tangenciales (incidencia $\sim 90^\circ$) & Umbral angular $\varepsilon$ + fallback a reflexión interna total al superar el ángulo crítico \\
+    Alto costo computacional con miles de rayos por frame & Trazado por lotes en GDScript (nunca en la capa de UI), límite de rayos por haz, culling temprano \\
+    Diferencia entre el modelo ideal (paraxial) y la óptica real & Modos conmutables «paraxial ideal» vs «real» con aberraciones cuantificadas \\
+    Pérdida de precisión por punto flotante & Precisión doble en distancias focales y plano focal \\
+    Alcance vs. tiempo (5 días, equipo de 2) & Prioridades MoSCoW; los \textit{Could} se recortan primero; integración al cierre de cada sprint \\
+    Desincronización entre integrantes & Roles fijos + revisión cruzada en \textit{En prueba} + sincronización diaria de 10 min \\
+  
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+
+
+\subsection{Cadencias y Lecciones Aprendidas}
+El equipo declaró tres ceremonias mínimas (sincronización diaria, planificación relámpago y cierre de sprint) más la revisión cruzada del tablero, sin registro diario de asistencia versionado:
+
+\begin{table}[H]
+  \singlespacing\small
+  \caption{Cadencias mínimas declaradas}
+  \begin{tabularx}{\linewidth}{@{}l l l l Y@{}}
+    \toprule
+    \textbf{Cadencia} & \textbf{Frecuencia} & \textbf{Duración} & \textbf{Participantes} & \textbf{Propósito y salida} \\
+    \midrule
+    Sincronización diaria & Diaria & 10 min & Ambos & Qué se hizo, qué se hará y bloqueos \\
+    Planificación relámpago & Inicio de sprint & 15 min & Ambos & Confirmar alcance y reparto de tarjetas \\
+    Revisión cruzada & Al pasar a En prueba & Variable & Revisor & Validar caso de prueba, suite y commit \\
+    Cierre de sprint & Final de sprint & 20--30 min & Ambos & Demo, mover a Hecho y registrar decisiones \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Lecciones aprendidas: (i) mantener toda la lógica en módulos testeables permitió usar la suite \textit{headless} como verificación única en cada cierre; (ii) la revisión cruzada en la columna \textit{En prueba} funcionó como control de calidad antes de cada commit; (iii) el reparto de tareas por \textit{Must}/\textit{Should}/\textit{Could} permitió absorber los desvíos de alcance sin modificar el plan de releases. Como no hay registro diario de ceremonias, estas lecciones se derivan de la política declarada en la metodología del proyecto y de los cierres de release.
+
+% ===========================================================================
+\clearpage
+\section{Conclusiones}
+% ===========================================================================
+
+\subsection{Cumplimiento de Objetivos y Síntesis de Verificación}
+El proyecto cumple el objetivo general de diseñar e implementar un laboratorio virtual de óptica geométrica en Godot 4 y GDScript con trazado en tiempo real, vistas 2D/3D, mediciones y explicación paso a paso, verificable mediante el comando \texttt{godot {-}{-}headless {-}{-}path . -s tests/ejecutar\_pruebas.gd}.
+
+La separación estricta de capas permitió conservar la lógica matemática y la red de seguridad de las pruebas a lo largo de todo el desarrollo. Las limitaciones y el alcance parcial de las tareas quedan declarados de forma explícita en cada sección correspondiente.
+
+
+% ===========================================================================
+\clearpage
+\section{Referencias}
+% ===========================================================================
+
+{\singlespacing
+\begin{list}{}{\setlength{\leftmargin}{12.7mm}\setlength{\itemindent}{-12.7mm}\setlength{\itemsep}{6pt}}
+  \item Anderson, D. J. (2010). \textit{Kanban: Successful evolutionary change for your technology business}. Microsoft Press.
+  \item Godot Engine. (2025). \textit{Godot 4 documentation}. \url{https://docs.godotengine.org/}
+  \item Hecht, E. (2017). \textit{Optics} (5.ª ed.). Pearson.
+  \item Proyecto LaboratorioOptica. (2026). \textit{Arquitectura técnica del Laboratorio Virtual de Óptica Geométrica} [Documento interno del repositorio].
+  \item Proyecto LaboratorioOptica. (2026). \textit{Metodología, historias de usuario y registro de decisiones} [Documento interno del repositorio].
+  \item Universidad Mayor de San Simón. (2026). \textit{Propuesta 5: Laboratorio Virtual de Óptica Geométrica (Ray Tracing Educativo)} [Versión web del enunciado, documento interno].
+\end{list}
+}
+
+\end{document}

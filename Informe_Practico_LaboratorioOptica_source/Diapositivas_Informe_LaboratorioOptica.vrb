@@ -1,0 +1,31 @@
+\frametitle{Evidencia de verificación vigente}
+\footnotesize Obtenido con
+\texttt{godot {-}{-}headless {-}{-}path . -s tests/ejecutar\_pruebas.gd}:
+{\tiny
+\begin{verbatim}
+========================================================
+  Laboratorio de Óptica · suite de pruebas headless
+========================================================
+  [OK] test_nucleo_matematico.gd        14 comprobaciones
+  [OK] test_snell_y_reflexion.gd        14 comprobaciones
+  [OK] test_intersecciones.gd           13 comprobaciones
+  [OK] test_lente_delgada.gd            28 comprobaciones
+  [OK] test_matriz_abcd.gd              21 comprobaciones
+  [OK] test_motor_trazado.gd            18 comprobaciones
+  [OK] test_window_viewport.gd          12 comprobaciones
+  [OK] test_banco_optico.gd             33 comprobaciones
+  [OK] test_sensor.gd                   13 comprobaciones
+  [OK] test_aberraciones.gd             28 comprobaciones
+  [OK] test_exportador.gd               20 comprobaciones
+  [OK] test_escena_ui.gd                27 comprobaciones
+--------------------------------------------------------
+  Pruebas: 12 ok, 0 fallidas · Comprobaciones: 241
+  [OK] TODAS LAS PRUEBAS PASARON
+--------------------------------------------------------
+\end{verbatim}
+}
+\medskip
+\tiny El mensaje \texttt{ERROR} de \texttt{test\_exportador} (ruta inexistente) es un
+caso negativo esperado. Los símbolos del runner se transcriben como \texttt{[OK]} y
+guiones. La primera línea del comando identifica la versión de Godot de la máquina de
+verificación (4.7.2).

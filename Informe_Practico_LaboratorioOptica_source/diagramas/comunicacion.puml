@@ -1,0 +1,41 @@
+@startuml comunicacion
+' Fuente del diagrama de comunicación del sistema (18 mensajes numerados).
+' Render: plantuml -tpng comunicacion.puml  →  comunicacion.png
+skinparam monochrome true
+skinparam shadowing false
+title Diagrama de comunicación del sistema
+
+object usuario as "Usuario"
+object panel as "panel : PanelControl"
+object main as "main : Main"
+object banco as "banco : BancoOptico"
+object med as "med : MedicionesOpticas"
+object motor as "motor : MotorTrazado"
+object elem as "elem : ElementoOptico"
+object optica as "optica : OpticaMatematica"
+object vista as "vista : Visualizador3D"
+object diag as "diag : DiagramaRayos2D"
+object sensor as "sensor : SensorTensor"
+object focal as "focal : PlanoFocal2D"
+object exp as "exp : Exportador"
+
+usuario --> panel : 1: selecciona escena / ajusta parámetro
+panel --> main : 2: emite señal
+main --> banco : 3: construye o actualiza banco
+main --> med : 4: trazar_desde_objeto(banco)
+med --> motor : 5: trazar_rayo(rayo, elementos, clase)
+motor --> elem : 6: aplicar(rayo, punto)
+elem --> optica : 7: refractar / reflexionar
+main --> vista : 8: actualizar(banco, segmentos)
+main --> diag : 9: actualizar(segmentos, elementos)
+main --> sensor : 10: registrar(punto)
+main --> focal : 11: actualizar(impactos, rms, r90, apertura)
+main --> panel : 12: mostrar_mediciones / mostrar_explicacion
+usuario --> panel : 13: pulsa Exportar JSON
+panel --> main : 14: exportar_json_solicitado
+main --> exp : 15: exportar_json(ruta, banco, mediciones)
+usuario --> panel : 16: pulsa Exportar PNG
+panel --> main : 17: exportar_png_solicitado
+main --> exp : 18: exportar_captura(ruta, vista_3d)
+
+@enduml

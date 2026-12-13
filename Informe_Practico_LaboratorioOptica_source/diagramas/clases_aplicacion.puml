@@ -1,0 +1,130 @@
+@startuml clases_aplicacion
+' Fuente del diagrama de clases de la aplicación (scripts/ui y scripts/analysis).
+' Render: plantuml -tpng clases_aplicacion.puml  →  clases_aplicacion.png
+skinparam classAttributeIconSize 0
+skinparam monochrome true
+title Diagrama de clases de la aplicación (analysis y ui)
+
+package "scripts/ui" {
+
+  class Main {
+    --
+    -_ready(): void
+    -_construir_ui(): void
+    -_construir_escena_3d(): void
+    -_cargar_escena(indice: int): void
+    -_parametro_cambiado(nombre: String, valor: float): void
+    -_actualizar(): void
+    -_exportar_json(): void
+    -_exportar_png(): void
+  }
+
+  class PanelControl {
+    +escena_cambiada(indice: int) <<signal>>
+    +parametro_cambiado(nombre: String, valor: float) <<signal>>
+    +exportar_json_solicitado() <<signal>>
+    +exportar_png_solicitado() <<signal>>
+    --
+    +valor(nombre: String): float
+    +fijar_valor(nombre: String, v: float): void
+    +mostrar_mediciones(texto: String): void
+    +mostrar_explicacion(lineas: Array): void
+  }
+
+  class Visualizador3D {
+    +colores_rayos: Dictionary
+    --
+    +actualizar(banco: RefCounted, segmentos_por_clase: Dictionary): void
+  }
+
+  class CamaraOrbital {
+    +objetivo: Vector3
+    +distancia: float
+    --
+    +centrar_en(punto: Vector3): void
+    +vista_lateral(): void
+    +vista_3_4(): void
+    +vista_frontal(): void
+  }
+
+  class DiagramaRayos2D {
+    +segmentos_por_clase: Dictionary
+    +elementos: Array
+    --
+    +actualizar(segmentos: Dictionary, elementos: Array): void
+  }
+
+  class PlanoFocal2D {
+    +impactos: Array
+    +radio_rms: float
+    +contencion: float
+    +apertura: float
+    --
+    +actualizar(impactos: Array, rms: float, contencion: float, apertura: float): void
+  }
+}
+
+package "scripts/analysis" {
+
+  class MapaAberraciones {
+    --
+    +mapear(banco: RefCounted, alturas: Array, rayos: int): Array
+    +resumen(resultados: Array): Dictionary
+  }
+
+  class MedicionesOpticas {
+    --
+    +trazar_desde_objeto(banco: RefCounted, altura: float): Dictionary
+    +distancia_imagen_trazada(banco: RefCounted): float
+    +comparar_imagen(banco: RefCounted): Dictionary
+    +aumento_lateral(banco: RefCounted, altura_objeto: float): float
+    +explicacion(banco: RefCounted): Array
+  }
+
+  class SensorTensor {
+    +resolucion: int
+    +apertura: float
+    +acumulado: PackedFloat32Array
+    +impactos: Array
+    --
+    +reiniciar(): void
+    +registrar(punto: Vector3, intensidad: float): void
+    +total_energia(): float
+    +intensidad_maxima(): float
+    +centroide(): Vector2
+    +radio_rms(): float
+    +radio_contencion(porcentaje: float): float
+    +mapa_intensidades(): Array
+    +numero_impactos(): int
+  }
+
+  class Exportador {
+    --
+    +serializar_escena(banco: RefCounted, mediciones: Dictionary): Dictionary
+    +exportar_json(ruta: String, banco: RefCounted, mediciones: Dictionary): bool
+    +exportar_png(ruta: String, imagen: Image): bool
+    +exportar_captura(ruta: String, viewport: Viewport): bool
+    +serializar_aberraciones(resultados: Array): Array
+  }
+}
+
+package "dominio" {
+  class BancoOptico <<dominio>>
+  class WindowViewport <<dominio>>
+  class MotorTrazado <<dominio>>
+}
+
+Main *-- PanelControl
+Main *-- Visualizador3D
+Main *-- CamaraOrbital
+Main *-- DiagramaRayos2D
+Main *-- PlanoFocal2D
+Main ..> BancoOptico : construye
+Main ..> MedicionesOpticas : mide
+Main ..> SensorTensor : recibe impactos
+Main ..> Exportador : exporta
+DiagramaRayos2D ..> WindowViewport : transforma
+MapaAberraciones ..> SensorTensor : acumula
+MedicionesOpticas ..> MotorTrazado : traza
+
+@enduml

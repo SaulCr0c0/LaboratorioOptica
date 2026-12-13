@@ -78,6 +78,20 @@ func probar_cruce_eje() -> void:
 	var cruce: float = motor.cruce_eje(segs)
 	afirmar_cerca(cruce, 50.0, 1e-6, "el rayo cruza el eje en x=50")
 
+func probar_cruce_eje_desde_el_eje() -> void:
+	# Regresión: un rayo que nace SOBRE el eje no debe confundir su origen
+	# con un cruce (antes devolvía la posición del objeto, x = −400 mm).
+	var motor = MotorTrazadoScript.new()
+	var seg: Array = [
+		load("res://scripts/optics/segmento_trazado.gd").crear(Vector3(0.0, 0.0, 0.0), Vector3(10.0, 10.0, 0.0)),
+	]
+	afirmar(is_nan(motor.cruce_eje(seg)), "salir del eje no es un cruce")
+	var segs2: Array = [
+		load("res://scripts/optics/segmento_trazado.gd").crear(Vector3(0.0, 0.0, 0.0), Vector3(10.0, 10.0, 0.0)),
+		load("res://scripts/optics/segmento_trazado.gd").crear(Vector3(10.0, 10.0, 0.0), Vector3(30.0, -10.0, 0.0)),
+	]
+	afirmar_cerca(motor.cruce_eje(segs2), 20.0, 1e-6, "el cruce real está en x=20")
+
 func probar_seguridad_max_interacciones() -> void:
 	# Un espejo que devuelve el rayo hacia otro espejo no debe colgar el motor.
 	var e1 = ElementoOpticoScript.espejo("E1", 100.0, 30.0)

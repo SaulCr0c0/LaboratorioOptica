@@ -1,0 +1,173 @@
+@startuml clases_dominio
+' Fuente del diagrama de clases del dominio (scripts/core y scripts/optics).
+' Render: plantuml -tpng clases_dominio.puml  →  clases_dominio.png
+skinparam classAttributeIconSize 0
+skinparam monochrome true
+title Diagrama de clases del dominio (core y optics)
+
+package "scripts/core" {
+
+  class RayoOptico {
+    +origen: Vector3
+    +direccion: Vector3
+    +intensidad: float
+    --
+    +punto_en(t: float): Vector3
+    +pendiente(): float
+    +altura_radial(): float
+    +trasladar_a(punto: Vector3): void
+    +clonar(): RefCounted
+    +es_valido(): bool
+  }
+
+  class Cuadrica {
+    +tipo: String
+    +centro: Vector3
+    +radio: float
+    +normal_explicita: Vector3
+    --
+    +{static} crear_plano(punto: Vector3, normal: Vector3): RefCounted
+    +{static} crear_esfera(centro: Vector3, radio: float): RefCounted
+    +intersectar(origen: Vector3, direccion: Vector3, t_min: float, t_max: float): Dictionary
+    +normal_en(punto: Vector3): Vector3
+    +{static} es_entrada(direccion: Vector3, normal_geom: Vector3): bool
+    +{static} normal_contra_rayo(direccion: Vector3, normal_geom: Vector3): Vector3
+  }
+
+  class OpticaMatematica {
+    +{static} reflexionar(incidente: Vector3, normal: Vector3): Vector3
+    +{static} refractar(incidente: Vector3, normal: Vector3, n1: float, n2: float): Vector3
+    +{static} hay_tir(incidente: Vector3, normal: Vector3, n1: float, n2: float): bool
+    +{static} angulo_critico(n1: float, n2: float): float
+    +{static} snell_angulo(theta1: float, n1: float, n2: float): float
+    +{static} pendiente_tras_lente_delgada(pendiente: float, altura: float, focal: float): float
+    +{static} distancia_imagen(distancia_objeto: float, focal: float): float
+    +{static} aumento_lateral(distancia_objeto: float, distancia_imagen: float): float
+    +{static} angulo_reflexion(incidente: Vector3, normal: Vector3): float
+  }
+
+  class WindowViewport {
+    +ventana_min: Vector2
+    +ventana_max: Vector2
+    +viewport_min: Vector2
+    +viewport_max: Vector2
+    --
+    +a_pantalla(punto: Vector2): Vector2
+    +a_mundo(punto: Vector2): Vector2
+    +escala(): Vector2
+    +reajustar_ventana(minimo: Vector2, maximo: Vector2): void
+    +reajustar_viewport(minimo: Vector2, maximo: Vector2): void
+    +ajustar_aspecto(): void
+  }
+}
+
+package "scripts/optics" {
+
+  class MotorTrazado {
+    +max_interacciones: int
+    +cortar_en_obstaculo: bool
+    --
+    +trazar_rayo(rayo: RefCounted, elementos: Array, clase: String): Array
+    +trazar_abanico(origen: Vector3, pendientes: Array, elementos: Array): Array
+    +trazar_haces_clasicos(origen: Vector3, elementos: Array, apertura: float): Dictionary
+    +cruce_eje(segmentos: Array): float
+  }
+
+  class SegmentoTrazado {
+    +origen: Vector3
+    +fin: Vector3
+    +clase: String
+    --
+    +{static} crear(origen: Vector3, fin: Vector3, clase: String): RefCounted
+    +longitud(): float
+    +direccion(): Vector3
+    +punto_medio(): Vector3
+  }
+
+  class MatrizABCD {
+    +a: float
+    +b: float
+    +c: float
+    +d: float
+    --
+    +{static} identidad(): RefCounted
+    +{static} traslacion(t: float): RefCounted
+    +{static} lente(f: float): RefCounted
+    +{static} interfaz(n1: float, n2: float): RefCounted
+    +{static} superficie_esferica(R: float, n1: float, n2: float): RefCounted
+    +multiplicar(otra: RefCounted): RefCounted
+    +aplicar(y: float, pendiente: float): Vector2
+    +determinante(): float
+    +{static} sistema_de_elementos(elementos: Array, x_referencia: float): RefCounted
+    +distancia_imagen_para(s: float): float
+  }
+
+  class BancoOptico {
+    +nombre_escena: String
+    +descripcion: String
+    +elementos: Array
+    +altura_objeto: float
+    +distancia_objeto: float
+    --
+    +{static} crear(): RefCounted
+    +{static} escena_lente_delgada(f: float, s: float): RefCounted
+    +{static} escena_microscopio(): RefCounted
+    +{static} escena_lente_gruesa(): RefCounted
+    +{static} escena_espejo(): RefCounted
+    +agregar(elemento: RefCounted): void
+    +ordenar(): void
+    +elemento_por_nombre(n: String): RefCounted
+    +primera_lente(): RefCounted
+    +sensor(): RefCounted
+    +objeto(): RefCounted
+    +posicion_objeto(): float
+    +distancia_objeto_a_lente(): float
+    +distancia_imagen_teorica(): float
+    +matriz_sistema(x_fin: float): RefCounted
+  }
+
+  class ElementoOptico {
+    +nombre: String
+    +tipo: String
+    +posicion_x: float
+    +apertura_radio: float
+    +focal: float
+    +grosor: float
+    +indice: float
+    +radio_izquierda: float
+    +radio_derecha: float
+    +superficies: Array
+    +color: Color
+    --
+    +{static} lente_delgada(nombre: String, posicion_x: float, focal: float, apertura_radio: float): RefCounted
+    +{static} lente_gruesa(nombre: String, posicion_x: float, grosor: float, indice: float, radio_izq: float, radio_der: float, apertura_radio: float): RefCounted
+    +{static} espejo(nombre: String, posicion_x: float, apertura_radio: float): RefCounted
+    +{static} diafragma(nombre: String, posicion_x: float, apertura_radio: float): RefCounted
+    +{static} sensor(nombre: String, posicion_x: float, apertura_radio: float): RefCounted
+    +{static} objeto(nombre: String, posicion_x: float, apertura_radio: float): RefCounted
+    +es_transmisor(): bool
+    +dentro_de_apertura(punto: Vector3): bool
+    +aplicar(rayo: RefCounted, punto: Vector3): RefCounted
+    +focal_efectiva(): float
+    +es_lente(): bool
+  }
+
+  class SuperficieOptica {
+    +cuadrica: RefCounted
+    +nombre: String
+    +indice_izquierda: float
+    +indice_derecha: float
+    --
+    +{static} crear_esfera(nombre: String, centro: Vector3, radio: float, n_izq: float, n_der: float): RefCounted
+    +{static} crear_plano(nombre: String, punto: Vector3, normal: Vector3, n_izq: float, n_der: float): RefCounted
+    +normal_en(punto: Vector3): Vector3
+    +intersectar(origen: Vector3, direccion: Vector3, t_min: float, t_max: float): Dictionary
+  }
+}
+
+MotorTrazado ..> SegmentoTrazado : crea
+MotorTrazado ..> ElementoOptico : aplicar
+BancoOptico "1" *-- "0..*" ElementoOptico : elementos
+ElementoOptico "1" *-- "0..2" SuperficieOptica : superficies
+
+@enduml

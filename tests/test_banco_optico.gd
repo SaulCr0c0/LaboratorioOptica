@@ -82,6 +82,26 @@ func probar_aumento_medido() -> void:
 	# s=300, f=120 ⇒ s'=200 ⇒ m = −s'/s = −2/3.
 	afirmar_cerca(m, -2.0 / 3.0, 0.05, "aumento medido ≈ −s'/s = −0.667")
 
+func probar_imagen_lente_gruesa() -> void:
+	# Regresión: el cruce del eje devolvía la posición del objeto (−400 mm).
+	# La lente real (f/1) tiene aberración esférica: la imagen trazada se acerca
+	# a la teórica paraxial pero no coincide exactamente.
+	var banco = BancoOpticoScript.escena_lente_gruesa()
+	var med = MedicionesOpticasScript.new()
+	var comp: Dictionary = med.comparar_imagen(banco)
+	afirmar(comp["imagen_trazada"] > 0.0, "la imagen trazada está a la derecha de la lente")
+	afirmar_cerca(comp["imagen_trazada"], comp["imagen_teorica"], 15.0,
+		"la imagen trazada se acerca a la teórica (aberración incluida)")
+
+func probar_imagen_espejo() -> void:
+	# Regresión: la imagen teórica ignoraba el espejo posterior. El espejo plano
+	# pliega la imagen: x' = 2·x_espejo − x = 2·250 − 300 = 200 mm.
+	var banco = BancoOpticoScript.escena_espejo()
+	var med = MedicionesOpticasScript.new()
+	var comp: Dictionary = med.comparar_imagen(banco)
+	afirmar_cerca(comp["imagen_teorica"], 200.0, 1e-6, "la teórica se pliega en el espejo")
+	afirmar_cerca(comp["imagen_trazada"], 200.0, 1e-3, "el trazado coincide con el pliegue")
+
 func probar_escena_sin_lentes() -> void:
 	var banco = BancoOpticoScript.crear()
 	banco.nombre_escena = "Vacía"
